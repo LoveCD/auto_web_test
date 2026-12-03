@@ -1,0 +1,887 @@
+[
+  {
+    "id": "INTL-REMOTE-001",
+    "title": "TR069 远程管理配置查询展示",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，已登录，浏览器可访问 192.168.1.1",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_remoteManagement_L2",
+        "desc": "进入远程管理页"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "remoteManagement",
+        "desc": "URL 应包含 remoteManagement 路由"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "remote.url",
+        "desc": "TR069 URL 输入框可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "remote.username",
+        "desc": "TR069 用户名输入框可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "remote.con_port",
+        "desc": "连接请求端口输入框可见"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "remote.con_port",
+        "value": "30005",
+        "desc": "连接请求端口默认值为 30005"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-001_query",
+        "desc": "截图 TR069 配置查询结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-002",
+    "title": "TR069 Inform 间隔合法修改并回读验证",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，已登录，远程管理页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_remoteManagement_L2",
+        "desc": "进入远程管理页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "remote.inform_interval",
+        "value": "3600",
+        "desc": "修改 Inform 间隔为 3600 秒"
+      },
+      {
+        "action": "real.click",
+        "selector": "remote.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "remote.inform_interval",
+        "value": "3600",
+        "desc": "回读验证 Inform 间隔已更新为 3600"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-002_applied",
+        "desc": "截图修改结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-003",
+    "title": "TR069 Inform 间隔恢复基线配置",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，已登录，远程管理页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_remoteManagement_L2",
+        "desc": "进入远程管理页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "remote.inform_interval",
+        "value": "43200",
+        "desc": "恢复 Inform 间隔为默认值 43200"
+      },
+      {
+        "action": "real.click",
+        "selector": "remote.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "remote.inform_interval",
+        "value": "43200",
+        "desc": "回读验证 Inform 间隔已恢复为 43200"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-003_restored",
+        "desc": "截图恢复结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-004",
+    "title": "TR069 URL 合法修改并回读验证",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，已登录，远程管理页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_remoteManagement_L2",
+        "desc": "进入远程管理页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "remote.url",
+        "value": "http://192.168.1.100:7547/tr069",
+        "desc": "修改 TR069 URL 为合法值"
+      },
+      {
+        "action": "real.click",
+        "selector": "remote.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "remote.url",
+        "value": "http://192.168.1.100:7547/tr069",
+        "desc": "回读验证 TR069 URL 已更新"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-004_url",
+        "desc": "截图 TR069 URL 修改结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-005",
+    "title": "恢复 TR069 URL 基线配置",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，已登录，远程管理页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_remoteManagement_L2",
+        "desc": "进入远程管理页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "remote.url",
+        "value": "",
+        "desc": "恢复 TR069 URL 为基线空值"
+      },
+      {
+        "action": "real.click",
+        "selector": "remote.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "remote.url",
+        "value": "",
+        "desc": "回读验证 TR069 URL 已恢复为空"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-005_restored",
+        "desc": "截图恢复结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-006",
+    "title": "TR069 ACS URL 非法格式被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用），设备 TR069 密码节点状态有效（否则 Apply 被必填校验拦截）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/acsServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TR69URL input",
+        "value": "not_a_url",
+        "desc": "输入非法 URL"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TR69URL) .el-form-item__error",
+        "text": "Please enter a valid URL.",
+        "desc": "URL 非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-006_url_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-007",
+    "title": "TR069 连接请求端口 0 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用），设备 TR069 密码节点状态有效（否则 Apply 被必填校验拦截）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/acsServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TR69ConPort input",
+        "value": "0",
+        "desc": "输入越界连接请求端口 0"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TR69ConPort) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 65535.",
+        "desc": "端口越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-007_conport",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-008",
+    "title": "TR069 Inform 间隔 0 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用），设备 TR069 密码节点状态有效（否则 Apply 被必填校验拦截）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/acsServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TR69InformInterval input",
+        "value": "0",
+        "desc": "输入越界 Inform 间隔 0"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TR69InformInterval) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 2147483647.",
+        "desc": "间隔越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-008_interval",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-009",
+    "title": "TR069 使能开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用），设备 TR069 密码节点状态有效（否则 Apply 被必填校验拦截）；出厂基线为 TR069 Enable",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/acsServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_TR69Disable",
+        "desc": "选择 Disable 关闭 TR069"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_TR69Disable",
+        "desc": "回读断言 Disable 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_TR69Enable",
+        "desc": "切回 Enable 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_TR69Enable",
+        "desc": "回读断言 Enable 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-009_enable_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-010",
+    "title": "TR069 连接请求端口合法修改回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用），设备 TR069 密码节点状态有效（否则 Apply 被必填校验拦截）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/acsServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_TR69ConPort input'); if (!input) return false; window.__Cp = input.value; return true; })()",
+        "desc": "记录当前连接请求端口"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_TR69ConPort input'); if (!input) return false; var newVal = (window.__Cp === '30005') ? '30006' : '30005'; input.value = newVal; input.dispatchEvent(new Event('input', {bubbles: true})); window.__newCp = newVal; return true; })()",
+        "desc": "动态改为另一合法端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_TR69ConPort input'); return input && input.value === window.__newCp; })()",
+        "desc": "回读断言新值已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_TR69ConPort input'); if (!input) return false; input.value = window.__Cp; input.dispatchEvent(new Event('input', {bubbles: true})); return true; })()",
+        "desc": "恢复原连接请求端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_TR69ConPort input'); return input && input.value === window.__Cp; })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-010_conport_persist",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-011",
+    "title": "STUN 服务器 URL 非法格式被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/stunServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_TR69STUNEnable",
+        "desc": "选择 Enable 展开 STUN 配置字段"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待 STUN 字段显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TR69STUNURL input",
+        "value": "not_a_url",
+        "desc": "输入非法 STUN URL"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TR69STUNURL) .el-form-item__error",
+        "text": "Please enter a valid URL.",
+        "desc": "URL 非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-011_stun_url",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-012",
+    "title": "STUN 服务器端口 0 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/stunServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_TR69STUNEnable",
+        "desc": "选择 Enable 展开 STUN 配置字段"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待 STUN 字段显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TR69STUNPort input",
+        "value": "0",
+        "desc": "输入越界 STUN 端口 0"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TR69STUNPort) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 65535.",
+        "desc": "端口越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-012_stun_port",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-013",
+    "title": "IOT HTTP Connect URL 非法格式被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 PL_CDR（否则页面无表单）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/iotServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_HttpConnectUrl input",
+        "value": "not_a_url",
+        "desc": "输入非法 HTTP Connect URL"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_HttpConnectUrl) .el-form-item__error",
+        "text": "Please enter a valid URL.",
+        "desc": "URL 非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-013_iot_url",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-014",
+    "title": "IOT HTTP Connect 弱密码被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 PL_CDR（否则页面无表单）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/iotServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_HttpConnectPassword input",
+        "value": "12345678",
+        "desc": "输入仅含数字的弱密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_HttpConnectPassword) .el-form-item__error",
+        "text": "four types of characters",
+        "desc": "弱密码提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-014_iot_pwd",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

@@ -1,0 +1,176 @@
+[
+  {
+    "id": "INTL-HELP-001",
+    "title": "用户手册页面渲染展示",
+    "priority": "P3",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:help",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，已登录，浏览器可访问 192.168.1.1",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_help_L1",
+        "l2": "fhId_userManual_L2",
+        "desc": "进入用户手册页"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "userManual",
+        "desc": "URL 应包含 userManual 路由"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面渲染"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-HELP-001_manual",
+        "desc": "截图用户手册页面"
+      }
+    ]
+  },
+  {
+    "id": "INTL-HELP-002",
+    "title": "FAQs 页面渲染展示",
+    "priority": "P3",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:help",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，已登录，浏览器可访问 192.168.1.1",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_help_L1",
+        "l2": "fhId_FAQs_L2",
+        "desc": "进入 FAQs 页"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "FAQs",
+        "desc": "URL 应包含 FAQs 路由"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面渲染"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-HELP-002_faq",
+        "desc": "截图 FAQs 页面"
+      }
+    ]
+  },
+  {
+    "id": "INTL-HELP-SMK-001",
+    "title": "接口与指示灯说明页可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:help",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/help/userManual/interfaceAndIndicators",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "interfaceAndIndicators",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": ".el-table",
+        "desc": "说明表格可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-HELP-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-HELP-SMK-002",
+    "title": "无线操作说明页可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:help",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/help/userManual/wirelessOperationDescription",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wirelessOperationDescription",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": ".main_div",
+        "desc": "说明内容区可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-HELP-SMK-002",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

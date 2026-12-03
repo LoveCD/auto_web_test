@@ -1,0 +1,274 @@
+[
+  {
+    "id": "INTL-WIFI-SMK-001",
+    "title": "WiFi 射频配置页面可访问（2.4G/5G 射频开关）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:wifi",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiRadio",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_Enable",
+        "desc": "射频使能控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-020",
+    "title": "2.4G 射频开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 2.4G 射频 On",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Disable",
+        "desc": "选择 Off 关闭射频"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频切换生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Disable",
+        "desc": "回读断言 Off 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Enable",
+        "desc": "切回 On 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言 On 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-020_radio_2g_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-021",
+    "title": "5G 射频开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 5G 射频 On，设备具备 5G 能力",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_5G",
+        "desc": "切换到 5G 页签"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1200",
+        "desc": "等待 5G 表单加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Disable",
+        "desc": "选择 Off 关闭射频"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频切换生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Disable",
+        "desc": "回读断言 Off 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Enable",
+        "desc": "切回 On 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言 On 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-021_radio_5g_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-022",
+    "title": "2.4G 网络模式切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；2.4G Network Mode 需存在至少 2 个可选模式",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_OperatingStandards'); if (!input) return false; window.__savedMode = input.value; return true; })()",
+        "desc": "记录当前网络模式"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var sel = document.querySelector('#fhId_OperatingStandards'); if (!sel) return false; sel.click(); var items = document.querySelectorAll('.el-select-dropdown__item'); var pick = null; for (var i = 0; i < items.length; i++) { var t = items[i].innerText.trim(); if (t !== window.__savedMode) { pick = items[i]; break; } } if (!pick) return false; pick.click(); window.__newMode = pick.innerText.trim(); return true; })()",
+        "desc": "选择另一个网络模式"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待模式切换生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_OperatingStandards'); return input && input.value === window.__newMode; })()",
+        "desc": "回读断言新模式已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var sel = document.querySelector('#fhId_OperatingStandards'); if (!sel) return false; sel.click(); var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].innerText.trim() === window.__savedMode) { items[i].click(); return true; } } return false; })()",
+        "desc": "选择原模式恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待模式恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_OperatingStandards'); return input && input.value === window.__savedMode; })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-022_radio_mode",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

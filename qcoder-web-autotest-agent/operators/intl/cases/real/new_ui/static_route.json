@@ -1,0 +1,1329 @@
+[
+  {
+    "id": "INTL-LAN-SMK-003",
+    "title": "静态路由页面可访问（静态路由列表）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:lan",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "staticRoute",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_StaticRouterLists",
+        "desc": "静态路由列表可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-SMK-003",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-010",
+    "title": "静态路由新增修改删除完整链路回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.200.0",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.0",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.200.0",
+        "desc": "回读验证新增路由条目已生成"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var img = document.querySelector('#fhId_StaticRouterLists .edit_icon'); if(!img) return false; img.parentElement.click(); return true; })()",
+        "desc": "点击第一行编辑图标打开编辑抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待抽屉展开"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.201.0",
+        "desc": "修改目的 IP 为 192.168.201.0"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交修改"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待修改生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.201.0",
+        "desc": "回读验证修改已生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.200.0",
+        "desc": "回读验证旧值已消失"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticRouterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.201.0",
+        "desc": "删除确认后规则无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-010_crud",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-011",
+    "title": "静态路由非法目的 IP 被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "999.1.1.1",
+        "desc": "输入非法目的 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DestIPAddress) .el-form-item__error",
+        "text": "Please enter a valid IPv4 address.",
+        "desc": "错误提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "999.1.1.1",
+        "desc": "非法规则未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-011_ip_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-012",
+    "title": "静态路由非法子网掩码被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.202.0",
+        "desc": "填写合法目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.5",
+        "desc": "输入非连续非法掩码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DestSubnetMask) .el-form-item__error",
+        "text": "Please enter a valid subnet mask.",
+        "desc": "掩码错误提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-012_mask",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-013",
+    "title": "静态路由重复目的 IP 被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.210.0",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.0",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.210.0",
+        "desc": "回读验证首条规则已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.210.0",
+        "desc": "输入与现有规则重复的目的 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DestIPAddress) .el-form-item__error",
+        "text": "IP address is already in use.",
+        "desc": "重复 IP 错误提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticRouterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.210.0",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-013_dup",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-014",
+    "title": "静态路由必填字段缺失被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "不填写任何字段直接 Apply"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_selectWan) .el-form-item__error",
+        "text": "Please select a WAN!",
+        "desc": "WAN 必填提示可见"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DestIPAddress) .el-form-item__error",
+        "text": "Please enter a valid IPv4 address.",
+        "desc": "目的 IP 必填提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-014_required",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-015",
+    "title": "静态路由批量删除后无残留",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.230.0",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.0",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.240.0",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.0",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.230.0",
+        "desc": "回读验证规则一已生成"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.240.0",
+        "desc": "回读验证规则二已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_StaticRouterLists .el-table__header-wrapper .el-checkbox",
+        "desc": "点击表头全选框勾选全部规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认批量删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.230.0",
+        "desc": "批量删除后规则一无残留"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.240.0",
+        "desc": "批量删除后规则二无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-015_batchdel",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-016",
+    "title": "静态路由删除确认弹窗取消后规则保留",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.250.0",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.0",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.250.0",
+        "desc": "回读验证规则已生成"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticRouterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选该规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "accept": false,
+        "desc": "点击取消删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待弹窗关闭"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.250.0",
+        "desc": "取消后规则仍保留"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticRouterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.250.0",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-016_cancel",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-017",
+    "title": "静态路由刷新页面后回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.251.0",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.0",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.251.0",
+        "desc": "回读验证规则已生成"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "重新进入静态路由页面（刷新回读）"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.251.0",
+        "desc": "刷新后规则仍存在"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticRouterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.251.0",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-017_refresh",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-018",
+    "title": "静态路由重新登录跨会话回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.252.0",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.0",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.252.0",
+        "desc": "回读验证规则已生成"
+      },
+      {
+        "action": "real.logout",
+        "desc": "登出管理会话"
+      },
+      {
+        "action": "real.login",
+        "desc": "重新登录管理员"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.252.0",
+        "desc": "跨会话规则仍存在"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticRouterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.252.0",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-018_resession",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-019",
+    "title": "静态路由前导零目的 IP 归一化回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态路由列表为出厂空状态（如有历史规则请先手工清空），WAN 侧已存在启用的路由型连接；若设备回读保留前导零（未归一化），该用例应标记为 product_bug",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticRoute",
+        "desc": "直达 IPv4 静态路由页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_selectWan",
+        "desc": "点击 WAN 下拉框展开"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待下拉面板渲染"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可见 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPAddress",
+        "value": "192.168.220.001",
+        "desc": "填写目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestSubnetMask",
+        "value": "255.255.255.000",
+        "desc": "填写子网掩码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GatewayIPAddress",
+        "value": "192.168.1.1",
+        "desc": "填写网关 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.220.1",
+        "desc": "回读验证目的 IP 已归一化为无前导零形式"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "255.255.255.0",
+        "desc": "回读验证掩码已归一化为无前导零形式"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticRouterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticRouterLists",
+        "text": "192.168.220.1",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-019_normalize",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

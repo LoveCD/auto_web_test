@@ -4,7 +4,7 @@
 用法：
   python _merge_run.py <base_run_id> <override_run_dir> [<override_run_dir> ...]
 
-  base_run_id        reports/intl_real_html/<base_run_id>/result.json   全量基线
+  base_run_id        runs/intl_real_html/<base_run_id>/result.json   全量基线
   override_run_dir   任意目录（相对仓库根或绝对路径），其下需有 result.json
 
 合并规则：按 use case id 覆盖基线条目，被覆盖的条目标记 rerun / merged_from_run。
@@ -15,7 +15,7 @@ import sys
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-HTML_REPORTS = os.path.join(ROOT, "reports", "intl_real_html")
+HTML_REPORTS = os.path.join(ROOT, "runs", "intl_real_html")
 
 
 def load(path):

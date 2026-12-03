@@ -1,0 +1,488 @@
+[
+ {
+  "l2": null,
+  "path": "/",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "home",
+  "l2": null,
+  "leaf": "home",
+  "path": "/home",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "status",
+  "l2": "deviceInfo",
+  "leaf": "device",
+  "path": "/status/deviceInfo/deviceInfo",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "status",
+  "l2": "deviceInfo",
+  "leaf": "lanIP",
+  "path": "/status/deviceInfo/lanStatus",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "status",
+  "l2": "interfaceStatus",
+  "leaf": "opticalStatus",
+  "path": "/status/interfaceStatus/opticalInfo",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "status",
+  "l2": "interfaceStatus",
+  "leaf": "wanStatus",
+  "path": "/status/interfaceStatus/wanStatus",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "status",
+  "l2": "interfaceStatus",
+  "leaf": "ethPortsStatus",
+  "path": "/status/interfaceStatus/ethPorts",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "status",
+  "l2": "interfaceStatus",
+  "leaf": "wifiStatus",
+  "path": "/status/interfaceStatus/wifiStatus",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "status",
+  "l2": "interfaceStatus",
+  "leaf": "voipStatus",
+  "path": "/status/interfaceStatus/voipStatus",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "status",
+  "l2": "networkTopology",
+  "leaf": "clientList",
+  "path": "/status/networkTopology/clientList",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "status",
+  "l2": "networkTopology",
+  "leaf": "wifiCoverage",
+  "path": "/status/networkTopology/wifiCoverage",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "wifiSettings",
+  "leaf": "wifiBasic",
+  "path": "/network/wifiSettings/wifiBasic",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "network",
+  "l2": "wifiSettings",
+  "leaf": "wifiRadio",
+  "path": "/network/wifiSettings/wifiRadio",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "wifiSettings",
+  "leaf": "bandSteering",
+  "path": "/network/wifiSettings/bandSteering",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "wifiSettings",
+  "leaf": "multiApEnable",
+  "path": "/network/wifiSettings/multiApEnable",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "wifiSettings",
+  "leaf": "wps",
+  "path": "/network/wifiSettings/wps",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "lanSettings",
+  "leaf": "lanSettings",
+  "path": "/network/lanSettings/lanSettings",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "network",
+  "l2": "lanSettings",
+  "leaf": "staticIPSettings",
+  "path": "/network/lanSettings/staticIPSettings",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "lanSettings",
+  "leaf": "defaultRoute",
+  "path": "/network/lanSettings/defaultRoute",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "lanSettings",
+  "leaf": "staticRoute",
+  "path": "/network/lanSettings/staticRoute",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "broadBandSettings",
+  "leaf": "wanSettings",
+  "path": "/network/broadBandSettings/internetSettings",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "network",
+  "l2": "broadBandSettings",
+  "leaf": "iptvSettings",
+  "path": "/network/broadBandSettings/iptvSettings",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "remoteManagement",
+  "leaf": "acsServer",
+  "path": "/network/remoteManagement/acsServer",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "network",
+  "l2": "voipSettings",
+  "leaf": "voipBasic",
+  "path": "/network/voipSettings/voipBasic",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "network",
+  "l2": "voipSettings",
+  "leaf": "voipCallService",
+  "path": "/network/voipSettings/voipCallService",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "voipSettings",
+  "leaf": "voipMediaCoding",
+  "path": "/network/voipSettings/voipMediaCoding",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "voipSettings",
+  "leaf": "voipTimer",
+  "path": "/network/voipSettings/voipTimer",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "voipSettings",
+  "leaf": "voipAdvanced",
+  "path": "/network/voipSettings/voipAdvanced",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "network",
+  "l2": "authentication",
+  "leaf": "OLTAuthentication",
+  "path": "/network/authentication/OLTAuthentication",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "network",
+  "l2": "routeSettings",
+  "leaf": "routeSettings",
+  "path": "/network/routeSettings/policyRouteConfig",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "security",
+  "l2": "firewall",
+  "leaf": "firewallLevel",
+  "path": "/security/firewall/firewallControl",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "security",
+  "l2": "firewall",
+  "leaf": "ipFilter",
+  "path": "/security/firewall/ipFilter",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "security",
+  "l2": "firewall",
+  "leaf": "dhcpFilter",
+  "path": "/security/firewall/dhcpFilter",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "security",
+  "l2": "firewall",
+  "leaf": "urlFilter",
+  "path": "/security/firewall/urlFilter",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "security",
+  "l2": "firewall",
+  "leaf": "portScan",
+  "path": "/security/firewall/portScan",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "security",
+  "l2": "firewall",
+  "leaf": "macFilter",
+  "path": "/security/firewall/macFilter",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "security",
+  "l2": "firewall",
+  "leaf": "aclSettings",
+  "path": "/security/firewall/aclSettings",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "security",
+  "l2": "ddos",
+  "leaf": "ddos",
+  "path": "/security/ddos/ddos",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "security",
+  "l2": "web",
+  "leaf": "https",
+  "path": "/security/web/https",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "security",
+  "l2": "web",
+  "leaf": "webPort",
+  "path": "/security/web/webPort",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "security",
+  "l2": "vpn",
+  "leaf": "vpnPassthrough",
+  "path": "/application/vpn/vpn",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "application",
+  "l2": "ddns",
+  "leaf": "ddns",
+  "path": "/application/ddns/ddns",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "application",
+  "l2": "nat",
+  "leaf": "portMapping",
+  "path": "/application/nat/portMapping",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "application",
+  "l2": "nat",
+  "leaf": "multiNat",
+  "path": "/application/nat/nat",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "application",
+  "l2": "nat",
+  "leaf": "dmz",
+  "path": "/application/nat/dmz",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "application",
+  "l2": "mediaShare",
+  "leaf": "usbStorge",
+  "path": "/application/mediaShare/ftp",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "application",
+  "l2": "upnp",
+  "leaf": "upnp",
+  "path": "/application/upnp/upnp",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "application",
+  "l2": "networkTiming",
+  "leaf": "ntp",
+  "path": "/application/networkTiming/ntp",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "application",
+  "l2": "diagnose",
+  "leaf": "ping",
+  "path": "/application/diagnose/ping",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "application",
+  "l2": "diagnose",
+  "leaf": "traceroute",
+  "path": "/application/diagnose/traceroute",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "management",
+  "l2": "accountManagement",
+  "leaf": "userAccount",
+  "path": "/management/accountManagement/userAccount",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "management",
+  "l2": "accountManagement",
+  "leaf": "adminAccount",
+  "path": "/management/accountManagement/adminAccount",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "management",
+  "l2": "deviceManagement",
+  "leaf": "rebootDevice",
+  "path": "/management/deviceManagement/rebootDevice",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "management",
+  "l2": "deviceManagement",
+  "leaf": "restoreDefault",
+  "path": "/management/deviceManagement/restoreDefault",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "management",
+  "l2": "deviceManagement",
+  "leaf": "firmwareUp",
+  "path": "/management/deviceManagement/firmwareUp",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "management",
+  "l2": "deviceManagement",
+  "leaf": "configFile",
+  "path": "/management/deviceManagement/configFile",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "management",
+  "l2": "log",
+  "leaf": "logView",
+  "path": "/management/log/logView",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "help",
+  "l2": "userManual",
+  "leaf": "productIntroduction",
+  "path": "/help/userManual/productIntroduction",
+  "component": null,
+  "isFirst": true
+ },
+ {
+  "l1": "help",
+  "l2": "userManual",
+  "leaf": "interfaceAndIndicators",
+  "path": "/help/userManual/interfaceAndIndicators",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "help",
+  "l2": "userManual",
+  "leaf": "wirelessOperationDescription",
+  "path": "/help/userManual/wirelessOperationDescription",
+  "component": null,
+  "isFirst": false
+ },
+ {
+  "l1": "help",
+  "l2": "FAQs",
+  "leaf": "FAQs",
+  "path": "/help/FAQs/FAQs",
+  "component": null,
+  "isFirst": true
+ }
+]

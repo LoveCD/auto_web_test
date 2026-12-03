@@ -50,7 +50,7 @@ qcoder-web-autotest-agent/
 ├── mock_web_ui/server.py       # 离线 Mock 网关（127.0.0.1:8899）
 ├── e2e_bootstrap/              # Node 端 E2E 基线（web-playwright-e2e-bootstrap 技能模板）
 ├── docs/                       # USAGE / DEPLOYMENT / IMPLEMENTATION_EFFECTS
-└── reports/                    # 执行报告（JSON/MD/HTML + 截图，gitignore）
+└── runs/                    # 执行报告（JSON/MD/HTML + 截图，gitignore）
 ```
 
 ## e2e_bootstrap（辅助基线，可选）
@@ -65,11 +65,11 @@ Node 端 Playwright 基线（模板来自 web-playwright-e2e-bootstrap 技能）
 
 ```bash
 # ① 单套件设计文档（结果/结论=待执行）
-node scripts/gen-case-doc.js ../operators/cm/cases/login.json --topic "CM登录界面验证用例" --out ../reports
+node scripts/gen-case-doc.js ../operators/cm/cases/login.json --topic "CM登录界面验证用例" --out ../runs
 # ② 批量设计文档（operators 下全部套件，排除 generated/）
-node scripts/gen-case-doc.js --all --out ../reports
+node scripts/gen-case-doc.js --all --out ../runs
 # ③ 执行报告（读取 run_suite.py 的 result.json，自动填充结果/结论并嵌入截图）
-node scripts/gen-case-doc.js --result ../reports/<run_id>/result.json --out ../reports
+node scripts/gen-case-doc.js --result ../runs/<run_id>/result.json --out ../runs
 ```
 
 （`--project-code`/`--base-url`/`--preconditions`/`--qcoder-root` 可选；
@@ -221,7 +221,7 @@ python -m generator.generate_case --operator cm --query "测试wifi基础设置�
 
 ## 报告与截图
 
-每次运行生成 `reports/{时间戳}_{operator}_{env}_{suite}/`：`result.json`（用例/步骤级）、
+每次运行生成 `runs/{时间戳}_{operator}_{env}_{suite}/`：`result.json`（用例/步骤级）、
 `report.json`/`report.html`（人读）、`screenshots/*.png`（PASS 按步骤命名，FAIL 前缀标红）。
 
 ## 扩展新运营商

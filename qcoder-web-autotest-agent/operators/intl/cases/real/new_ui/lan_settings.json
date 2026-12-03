@@ -1,0 +1,561 @@
+[
+  {
+    "id": "INTL-LAN-001",
+    "title": "LAN 配置基本信息查询展示",
+    "priority": "P0",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，已登录，浏览器可访问 192.168.1.1",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_lanSettings_L2",
+        "desc": "进入 LAN 设置页"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "lanSettings",
+        "desc": "URL 应包含 lanSettings 路由"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "lan.ip_address",
+        "desc": "LAN IP 输入框可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "lan.subnet_mask",
+        "desc": "子网掩码输入框可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "lan.ipv4_min",
+        "desc": "DHCP 起始地址输入框可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "lan.ipv4_max",
+        "desc": "DHCP 结束地址输入框可见"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "lan.ip_address",
+        "value": "192.168.1.1",
+        "desc": "LAN IP 默认值为 192.168.1.1"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "lan.ipv4_min",
+        "value": "2",
+        "desc": "DHCP 起始地址默认值为 2"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-001_query",
+        "desc": "截图 LAN 查询结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-002",
+    "title": "DHCP 租约时间合法修改并回读验证",
+    "priority": "P0",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，已登录，LAN 页可访问",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_lanSettings_L2",
+        "desc": "进入 LAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "lan.dhcp_hours",
+        "value": "12",
+        "desc": "修改租约小时数为 12"
+      },
+      {
+        "action": "real.click",
+        "selector": "lan.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "lan.dhcp_hours",
+        "value": "12",
+        "desc": "回读验证租约小时数已更新为 12"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-002_lease",
+        "desc": "截图租约修改结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-003",
+    "title": "LAN 配置修改后恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，已登录，LAN 页可访问",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_lanSettings_L2",
+        "desc": "进入 LAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "lan.dhcp_hours",
+        "value": "24",
+        "desc": "恢复租约小时数为默认值 24"
+      },
+      {
+        "action": "real.click",
+        "selector": "lan.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "lan.dhcp_hours",
+        "value": "24",
+        "desc": "回读验证租约小时数已恢复为 24"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-003_restored",
+        "desc": "截图恢复结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-020",
+    "title": "LAN IP 非法地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/lanSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPInterfaceIPAddress",
+        "value": "999.1.1.1",
+        "desc": "输入非法 LAN IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_IPInterfaceIPAddress) .el-form-item__error",
+        "text": "Please enter a valid IPv4 address.",
+        "desc": "非法 LAN IP 提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-020_lan_ip_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-021",
+    "title": "LAN 子网掩码非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/lanSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPInterfaceSubnetMask",
+        "value": "255.0.255.0",
+        "desc": "输入非法子网掩码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_IPInterfaceSubnetMask) .el-form-item__error",
+        "text": "Please enter a valid subnet mask.",
+        "desc": "非法掩码提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-021_lan_mask_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-022",
+    "title": "LAN IP 末位 255 被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/lanSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPInterfaceIPAddress",
+        "value": "192.168.1.255",
+        "desc": "输入末位为 255 的 LAN IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_IPInterfaceIPAddress) .el-form-item__error",
+        "text": "The last bit of IPv4 address cannot be 0 or 255.",
+        "desc": "末位 0/255 限制提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-022_lan_ip_last",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-023",
+    "title": "LAN 主 DNS 非法地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/lanSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPV4Pri_DNS",
+        "value": "999.1.1.1",
+        "desc": "输入非法主 DNS"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_IPV4Pri_DNS) .el-form-item__error",
+        "text": "Please enter a valid IPv4 address.",
+        "desc": "非法 DNS 提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-023_lan_dns_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-024",
+    "title": "DHCP 池起始地址大于结束地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，DHCP 服务为开启状态",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/lanSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPV4MinAddress",
+        "value": "200",
+        "desc": "填写池起始地址 200"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPV4MaxAddress",
+        "value": "100",
+        "desc": "填写小于起始的池结束地址 100"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_IPV4MaxAddress) .el-form-item__error",
+        "text": "DHCP end IP cannot be smaller than DHCP start IP!",
+        "desc": "池范围错误提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-024_dhcp_range",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-025",
+    "title": "DHCP 租约时间小时数 100 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/lanSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DHCPHours",
+        "value": "100",
+        "desc": "填写越界小时数 100"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DHCPHours) .el-form-item__error",
+        "text": "Please enter an integer between 0 and 99.",
+        "desc": "小时越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-025_dhcp_hour",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-026",
+    "title": "DHCP 租约时间分钟数 60 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/lanSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DHCPMinutes",
+        "value": "60",
+        "desc": "填写越界分钟数 60"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DHCPMinutes) .el-form-item__error",
+        "text": "Please enter an integer between 0 and 59.",
+        "desc": "分钟越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-026_dhcp_minute",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

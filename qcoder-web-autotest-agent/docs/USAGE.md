@@ -105,12 +105,12 @@ python runner/run_suite.py --operator cm  --env mock --suite mock_smoke  # CM �
 INTL 国际版真机不走 `run_suite.py`，按 UI 形态使用两个独立执行器
 （每用例独立 context、内置 HTTPS 自签证书忽略、`QCT_INTL_*` 凭据从 `.env` 注入）：
 
-- `runner/run_intl_real.py` —— 新 UI（SPA，24 套件 109 条），结果落 `reports/intl_real/`
-- `runner/run_intl_real_html.py` —— 老 UI（HTML 多页版，17 模块 67 文件 201 条），结果落 `reports/intl_real_html/`
+- `runner/run_intl_real_new_ui.py` —— 新 UI（SPA，24 套件 109 条），结果落 `runs/intl_real_new_ui/`
+- `runner/run_intl_real_html.py` —— 老 UI（HTML 多页版，17 模块 67 文件 201 条），结果落 `runs/intl_real_html/`
 
 ```bash
 # 新 UI：单套件执行（login|wan|status|reboot|... 或 all）
-python runner/run_intl_real.py --suite status --scheme auto
+python runner/run_intl_real_new_ui.py --suite status --scheme auto
 
 # 老 UI：单套件执行（wan|wifi|voip|security|... 或 all，17 模块）
 python runner/run_intl_real_html.py --suite security --scheme auto
@@ -120,11 +120,11 @@ python runner/run_intl_real_html.py --suite security --scheme auto
 #   --scheme    访问协议，支持自然语言："https加密"/"http明文"/"自动探测"
 #               默认 auto=HTTPS 优先探测（自签证书自动忽略校验），失败回退 HTTP
 #   --headful   有头调试模式
-#   --out       自定义结果目录（默认 reports/intl_real/ 或 reports/intl_real_html/）
+#   --out       自定义结果目录（默认 runs/intl_real_new_ui/ 或 runs/intl_real_html/）
 ```
 
-结果输出 `reports/intl_real/<run_id>/result.json`（新 UI）或
-`reports/intl_real_html/<run_id>/result.json`（老 UI），含每条用例耗时 `duration_s`。
+结果输出 `runs/intl_real_new_ui/<run_id>/result.json`（新 UI）或
+`runs/intl_real_html/<run_id>/result.json`（老 UI），含每条用例耗时 `duration_s`。
 
 老 UI 特有机制：菜单/页面不存在时用例置 SKIP 不判失败（报告与通过率按执行数计算）；teardown 强制退出登录（设备为服务端会话，context 关闭不清认证，越权用例依赖此清理）；WAN 删除按行文本定位（delete_wan_row(row_text)）；固件上传用例需在 `.env` 配置 `QCT_INTL_FW_FILE_OVERSIZE`/`QCT_INTL_FW_FILE_INVALID`。
 
@@ -134,13 +134,13 @@ python runner/run_intl_real_html.py --suite security --scheme auto
 # ⚠️ --suite 必须在首次生成时就带上：漏带会生成"全部套件"版报告，需删除重生成
 python tools/gen_intl_word.py --variant new_ui --result <run_id> --suite status
 # 产出 docs/case-docs/用例文档-INTL-REAL-<ts>.docx + 测试报告-INTL-REAL-<ts>.docx
-# --variant 选择报告数据源目录：new_ui=reports/intl_real/（默认）、html=reports/intl_real_html/
+# --variant 选择报告数据源目录：new_ui=runs/intl_real_new_ui/（默认）、html=runs/intl_real_html/
 # 老 UI 执行结果加 --variant html（此时 security 套件正常纳入统计）
 ```
 
 单套件回归标准流程（3 个执行动作，已验证）：
 
-1. `python runner/run_intl_real.py --suite <s> --scheme auto`（新 UI）/
+1. `python runner/run_intl_real_new_ui.py --suite <s> --scheme auto`（新 UI）/
    `python runner/run_intl_real_html.py --suite <s> --scheme auto`（老 UI）—— 真机执行（~1 分钟）
 2. `python tools/gen_intl_word.py --variant new_ui --result <run_id> --suite <s>`
    （老 UI 报告用 `--variant html`）—— 生成报告
@@ -231,7 +231,7 @@ QCT_CM_USER_PASS=<普通用户密码>
 - **navigation 套件**：登录后自动展开全部 L1→L2→L3 菜单并逐一截图，
   无需手写用例即可覆盖全部页面
 - 每步失败自动截图（`FAIL_TC-*.png`），通过用例按步骤命名截图
-  （`reports/{run_id}/screenshots/`）
+  （`runs/{run_id}/screenshots/`）
 
 ⚠️ 真机注意事项：
 - 连续 3 次密码错误会锁定 1 分钟（负向登录用例已做间隔处理）
@@ -253,7 +253,7 @@ python runner/run_suite.py --operator cm  --env mock --suite mock_smoke
 
 ## 6. 报告与截图
 
-每次运行生成 `reports/{时间戳}_{operator}_{env}_{suite}/`：
+每次运行生成 `runs/{时间戳}_{operator}_{env}_{suite}/`：
 
 | 文件 | 说明 |
 |---|---|
@@ -261,7 +261,7 @@ python runner/run_suite.py --operator cm  --env mock --suite mock_smoke
 | `report.json` / `report.html` | 人读报告 |
 | `screenshots/*.png` | 全部截图（PASS 按步骤命名，FAIL 前缀标红） |
 
-> INTL 真机链路（`run_intl_real.py`）的结果在 `reports/intl_real/<run_id>/`，
+> INTL 真机链路（`run_intl_real_new_ui.py`）的结果在 `runs/intl_real_new_ui/<run_id>/`，
 > Word 报告用 `tools/gen_intl_word.py` 生成，见 2.5 节 SOP。
 
 ## 7. e2e_bootstrap（Node 端用例生成 + DOCX 报告）
@@ -290,14 +290,14 @@ npm test
 cd e2e_bootstrap
 # ① 单套件设计文档（结果/结论=待执行）
 node scripts/gen-case-doc.js ../operators/cm/cases/login.json \
-  --topic "CM登录界面验证用例" --project-code CM-REAL-LOGIN --out ../reports
+  --topic "CM登录界面验证用例" --project-code CM-REAL-LOGIN --out ../runs
 # ② 批量设计文档（operators 下全部套件，排除 generated/）
-node scripts/gen-case-doc.js --all --out ../reports
+node scripts/gen-case-doc.js --all --out ../runs
 # ③ 执行报告（读取 run_suite.py 输出的 result.json，自动匹配套件并填充结果/结论/截图）
-node scripts/gen-case-doc.js --result ../reports/<run_id>/result.json --out ../reports
+node scripts/gen-case-doc.js --result ../runs/<run_id>/result.json --out ../runs
 ```
 
-- 输出 `reports/用例文档-<主题>-<时间戳>.docx` 或 `reports/测试报告-<主题>-<时间戳>.docx`，
+- 输出 `runs/用例文档-<主题>-<时间戳>.docx` 或 `runs/测试报告-<主题>-<时间戳>.docx`，
   每条用例一页测试项表格（测试类型/目的/预置条件/测试浏览器/环境/步骤/期望/结果/结论/备注）
 - 设计文档结果/结论列填"待执行"；执行报告自动填充：用例结论（通过/失败）、失败步骤与原因、
   汇总区（总用例/通过/失败/跳过/超时/中断/结论），截图嵌入各用例备注

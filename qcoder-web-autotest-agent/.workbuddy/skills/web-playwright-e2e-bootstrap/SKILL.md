@@ -158,11 +158,11 @@ npm test
 
 # 4. 用例文档 / 执行报告（同一模板）：
 #    ① 单套件设计文档（结果/结论=待执行）
-node scripts/gen-case-doc.js ../operators/cm/cases/login.json --topic "CM登录界面验证用例" --out ../reports
+node scripts/gen-case-doc.js ../operators/cm/cases/login.json --topic "CM登录界面验证用例" --out ../runs
 #    ② 批量设计文档（operators 下全部套件，排除 generated/）
-node scripts/gen-case-doc.js --all --out ../reports
+node scripts/gen-case-doc.js --all --out ../runs
 #    ③ 执行报告（读取 run_suite.py 的 result.json，自动填充结果/结论并嵌入截图）
-node scripts/gen-case-doc.js --result ../reports/<run_id>/result.json --out ../reports
+node scripts/gen-case-doc.js --result ../runs/<run_id>/result.json --out ../runs
 ```
 
 对**其他新工程**引导时，若需重新注入模板，可使用本技能自带脚本（脚本位于本技能目录

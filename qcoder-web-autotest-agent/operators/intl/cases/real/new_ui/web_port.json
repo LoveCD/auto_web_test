@@ -1,0 +1,189 @@
+[
+  {
+    "id": "INTL-WEB-SMK-001",
+    "title": "Web 服务端口页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:security",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/web/webPort",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "webPort",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_WebServicePort",
+        "desc": "Web 服务端口控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WEB-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WEB-003",
+    "title": "Web 服务端口修改 1023 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:security",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；本用例不提交合法端口修改（修改 Web 端口会立即断开当前会话）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/web/webPort",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_WebServicePortModify",
+        "value": "1023",
+        "desc": "输入越界端口 1023"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_WebServicePortModify) .el-form-item__error",
+        "text": "Please enter an integer between 1024 and 65535 or 80.",
+        "desc": "端口越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WEB-003_webport_1023",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WEB-004",
+    "title": "Web 服务端口修改 65536 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:security",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；本用例不提交合法端口修改",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/web/webPort",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_WebServicePortModify",
+        "value": "65536",
+        "desc": "输入越界端口 65536"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_WebServicePortModify) .el-form-item__error",
+        "text": "Please enter an integer between 1024 and 65535 or 80.",
+        "desc": "端口越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WEB-004_webport_65536",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WEB-005",
+    "title": "Web 服务端口当前值正确回显",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:security",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/web/webPort",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_input_value_not",
+        "selector": "#fhId_WebServicePort",
+        "value": "",
+        "desc": "当前端口回显非空"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WEB-005_webport_display",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

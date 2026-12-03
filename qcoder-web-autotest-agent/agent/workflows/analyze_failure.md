@@ -6,8 +6,8 @@
 
 ## Input
 
-- 执行报告：`reports/<run_id>/result.json`
-- 失败截图：`reports/<run_id>/screenshots/*.png`
+- 执行报告：`runs/<run_id>/result.json`
+- 失败截图：`runs/<run_id>/screenshots/*.png`
 - 用例定义：`cases/**/*.json`
 - 选择器：`profiles/selectors/*_selectors.json`
 - 可选：页面 DOM dump、浏览器 console 日志、版本变更说明

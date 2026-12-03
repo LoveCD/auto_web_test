@@ -1,0 +1,295 @@
+[
+  {
+    "id": "INTL-ACCOUNT-SMK-001",
+    "title": "管理员账户设置页面可访问（密码修改表单）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:system",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/management/accountManagement/adminAccount",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "adminAccount",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_Org_pd",
+        "desc": "原密码输入框可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-ACCOUNT-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-ACCOUNT-004",
+    "title": "adminAccount 新密码 7 字符过短被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:system",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商（非 BZ_VERO）；adminAccount 页可访问",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/management/accountManagement/adminAccount",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_New_pd",
+        "value": "1234567",
+        "desc": "输入 7 位过短新密码（BVA 离点）"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_confirm_pd",
+        "value": "1234567",
+        "desc": "确认密码一致"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_New_pd) .el-form-item__error",
+        "text": "Please enter 8-32 characters.",
+        "desc": "新密码过短提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-ACCOUNT-004_short",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-ACCOUNT-005",
+    "title": "adminAccount 新密码含中文被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:system",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商（非 BZ_VERO）；adminAccount 页可访问",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/management/accountManagement/adminAccount",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_New_pd",
+        "value": "Abc12345中",
+        "desc": "输入含中文的新密码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_confirm_pd",
+        "value": "Abc12345中",
+        "desc": "确认密码一致"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_New_pd) .el-form-item__error",
+        "text": "Please do not enter chinese character.",
+        "desc": "中文禁用提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-ACCOUNT-005_cn",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-ACCOUNT-006",
+    "title": "adminAccount 两次密码不一致被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:system",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商（非 BZ_VERO）；adminAccount 页可访问",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/management/accountManagement/adminAccount",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_New_pd",
+        "value": "Abc12345!a",
+        "desc": "输入满足强度要求的新密码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_confirm_pd",
+        "value": "Abc12345!b",
+        "desc": "输入不一致的确认密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_confirm_pd) .el-form-item__error",
+        "text": "Please enter the same value again.",
+        "desc": "密码不一致提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-ACCOUNT-006_mismatch",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-ACCOUNT-007",
+    "title": "adminAccount 旧密码错误被后端拦截弹窗提示",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:system",
+      "专项:auth"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商（非 BZ_VERO）；adminAccount 页可访问",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/management/accountManagement/adminAccount",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_Org_pd",
+        "value": "WrongOldPwd1",
+        "desc": "输入错误旧密码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_New_pd",
+        "value": "Abc12345!a",
+        "desc": "输入满足强度要求的新密码"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_confirm_pd",
+        "value": "Abc12345!a",
+        "desc": "确认密码一致"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待后端校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": ".el-message-box",
+        "text": "The original password is incorrect, please re-enter the password!",
+        "desc": "旧密码错误弹窗可见"
+      },
+      {
+        "action": "real.click",
+        "selector": ".el-message-box__btns .el-button--primary",
+        "desc": "关闭错误提示弹窗"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-ACCOUNT-007_wrong_old",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

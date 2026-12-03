@@ -1,0 +1,262 @@
+[
+  {
+    "id": "INTL-REMOTE-011",
+    "title": "STUN 服务器 URL 非法格式被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/stunServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_TR69STUNEnable",
+        "desc": "选择 Enable 展开 STUN 配置字段"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待 STUN 字段显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TR69STUNURL input",
+        "value": "not_a_url",
+        "desc": "输入非法 STUN URL"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TR69STUNURL) .el-form-item__error",
+        "text": "Please enter a valid URL.",
+        "desc": "URL 非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-011_stun_url",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-012",
+    "title": "STUN 服务器端口 0 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 CHL_MP/PRT_LIGAT（否则表单禁用）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/stunServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_TR69STUNEnable",
+        "desc": "选择 Enable 展开 STUN 配置字段"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待 STUN 字段显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TR69STUNPort input",
+        "value": "0",
+        "desc": "输入越界 STUN 端口 0"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TR69STUNPort) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 65535.",
+        "desc": "端口越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-012_stun_port",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-013",
+    "title": "IOT HTTP Connect URL 非法格式被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 PL_CDR（否则页面无表单）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/iotServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_HttpConnectUrl input",
+        "value": "not_a_url",
+        "desc": "输入非法 HTTP Connect URL"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_HttpConnectUrl) .el-form-item__error",
+        "text": "Please enter a valid URL.",
+        "desc": "URL 非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-013_iot_url",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REMOTE-014",
+    "title": "IOT HTTP Connect 弱密码被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；运营商非 PL_CDR（否则页面无表单）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/remoteManagement/iotServer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_HttpConnectPassword input",
+        "value": "12345678",
+        "desc": "输入仅含数字的弱密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_HttpConnectPassword) .el-form-item__error",
+        "text": "four types of characters",
+        "desc": "弱密码提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REMOTE-014_iot_pwd",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

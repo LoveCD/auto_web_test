@@ -1,0 +1,230 @@
+[
+  {
+    "id": "INTL-FIREWALL-SMK-004",
+    "title": "端口扫描防护页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:firewall",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/portScan",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "portScan",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_anti_port_scan_enable",
+        "desc": "端口扫描防护开关可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-SMK-004",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-029",
+    "title": "防端口扫描开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；出厂基线为防端口扫描 Disable（若否请先手工置为 Disable）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/portScan",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "body",
+        "text": "You can configure Anti Port Scan enable or disable here.",
+        "desc": "页面说明文案可见"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_anti_port_scan_enable",
+        "desc": "选择 Enable 开启防端口扫描"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_anti_port_scan_enable",
+        "desc": "回读断言 Enable 已生效"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/portScan",
+        "desc": "刷新页面验证持久化"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_anti_port_scan_enable",
+        "desc": "刷新后回读断言 Enable 保持"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_anti_port_scan_disable",
+        "desc": "切回 Disable 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_anti_port_scan_disable",
+        "desc": "回读断言 Disable 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-029_portscan_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-030",
+    "title": "防端口扫描开启后跨会话回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；出厂基线为防端口扫描 Disable（若否请先手工置为 Disable）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/portScan",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_anti_port_scan_enable",
+        "desc": "选择 Enable 开启防端口扫描"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.logout",
+        "desc": "登出"
+      },
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "重新登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/portScan",
+        "desc": "直达防端口扫描页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_anti_port_scan_enable",
+        "desc": "跨会话回读断言 Enable 保持"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_anti_port_scan_disable",
+        "desc": "切回 Disable 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_anti_port_scan_disable",
+        "desc": "回读断言 Disable 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-030_portscan_session",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

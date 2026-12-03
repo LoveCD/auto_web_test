@@ -1,0 +1,40 @@
+[
+  {
+    "id": "INTL-STATUS-SMK-004",
+    "title": "WiFi 状态页面可访问（2.4G/5G 信息）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:status",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/status/interfaceStatus/wifiStatus",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiStatus",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_wifiInfo",
+        "desc": "WiFi 状态信息可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-STATUS-SMK-004",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

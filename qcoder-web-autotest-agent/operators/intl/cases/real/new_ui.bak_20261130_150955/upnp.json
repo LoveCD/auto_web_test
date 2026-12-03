@@ -1,0 +1,139 @@
+[
+  {
+    "id": "INTL-UPNP-001",
+    "title": "UPNP 配置基本信息查询展示",
+    "priority": "P2",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:application",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，已登录，浏览器可访问 192.168.1.1",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_application_L1",
+        "l2": "fhId_upnp_L2",
+        "desc": "进入 UPNP 设置页"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "upnp",
+        "desc": "URL 应包含 upnp 路由"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "upnp.enable",
+        "desc": "UPNP 启用选项可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "upnp.disable",
+        "desc": "UPNP 禁用选项可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "upnp.wan_interface",
+        "desc": "WAN 接口选择可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-UPNP-001_query",
+        "desc": "截图 UPNP 配置查询结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-UPNP-002",
+    "title": "UPNP 使能开关动态切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:application",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；设备存在至少一条 WAN 连接（UpnpInterface 下拉有值）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/upnp/upnp",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var on = document.querySelector('#fhId_Enable'); var off = document.querySelector('#fhId_Disable'); window.__upnp = (on && on.classList.contains('is-checked')) ? '1' : '0'; return true; })()",
+        "desc": "记录当前 UPNP 开关状态"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var on = document.querySelector('#fhId_Enable'); var off = document.querySelector('#fhId_Disable'); var isOn = !!(on && on.classList.contains('is-checked')); var t = isOn ? off : on; if (!t) return false; t.click(); window.__upnpNew = isOn ? '0' : '1'; return true; })()",
+        "desc": "切换到相反状态"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var el = document.querySelector(window.__upnpNew === '1' ? '#fhId_Enable' : '#fhId_Disable'); return !!(el && el.classList.contains('is-checked')); })()",
+        "desc": "回读断言新状态已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var t = document.querySelector(window.__upnpNew === '1' ? '#fhId_Disable' : '#fhId_Enable'); if (!t) return false; t.click(); return true; })()",
+        "desc": "切回原状态恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var el = document.querySelector(window.__upnpNew === '1' ? '#fhId_Disable' : '#fhId_Enable'); return !!(el && el.classList.contains('is-checked')); })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-UPNP-002_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

@@ -2885,7 +2885,7 @@ def main():
     ap.add_argument("--suite", default="all", help="login|wan|status|reboot|security|wifi|lan|route|firewall|remote|voip|system|status_rest|network_rest|app_rest|all")
     ap.add_argument("--ui", default="html", help="UI 形态：html|new_ui|globe（用例目录 operators/intl/cases/real/<ui>/）")
     ap.add_argument("--headful", action="store_true")
-    ap.add_argument("--out", default=None, help="报告输出根目录（默认 reports/intl/<ui>/）")
+    ap.add_argument("--out", default=None, help="报告输出根目录（默认 runs/intl_real_html/（html）或 runs/intl_real_new_ui/（new_ui/globe））")
     ap.add_argument("--cases", default=None, help="只跑指定用例 ID（逗号分隔，如 INTL-WAN-009,INTL-WAN-CRUD-001）")
     ap.add_argument("--exclude", default=None,
                     help="排除套件名或用例文件名（逗号分隔，如 reboot 或 reboot.json,login.json）；"
@@ -2910,7 +2910,7 @@ def main():
     # 的 REPORTS_DIR_HTML / REPORTS_DIR_NEW 保持一致，否则不加 --out 执行时结果会落到
     # 生成器永远不查的目录，导致「本轮已执行但报告找不到结果」。
     if args.out is None:
-        _default_out = {"html": "reports/intl_real_html"}.get(args.ui, "reports/intl_real")
+        _default_out = {"html": "runs/intl_real_html"}.get(args.ui, "runs/intl_real_new_ui")
         args.out = os.path.join(ROOT, *_default_out.split("/"))
 
     cases_dir = os.path.join(ROOT, "operators", "intl", "cases", "real", args.ui)

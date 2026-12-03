@@ -1,0 +1,455 @@
+[
+  {
+    "id": "INTL-NAT-SMK-002",
+    "title": "DMZ 设置页面可访问（DMZ 列表）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:nat",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/nat/dmz",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "dmz",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_DMZLists",
+        "desc": "DMZ 列表可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-NAT-SMK-002",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-NAT-011",
+    "title": "DMZ 规则新增修改删除完整链路回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:nat",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备已存在启用的 INTERNET WAN 连接，对应规则列表为出厂空状态（如有历史规则请先手工清空）；DMZ 主机 IP 不能与 LAN IP 相同",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/nat/dmz",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_wanSelect",
+        "desc": "打开 WAN 下拉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待下拉展开"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可用 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_DMZEnable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DMZHostIP",
+        "value": "192.168.1.200",
+        "desc": "填写 DMZ 主机 IP 192.168.1.200"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_DMZLists",
+        "text": "192.168.1.200",
+        "desc": "回读验证 DMZ 已生成"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var img = document.querySelector('#fhId_DMZLists .edit_icon'); if(!img) return false; img.parentElement.click(); return true; })()",
+        "desc": "点击第一行编辑图标"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待抽屉展开"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DMZHostIP",
+        "value": "192.168.1.201",
+        "desc": "修改 DMZ 主机 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交修改"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待修改生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_DMZLists",
+        "text": "192.168.1.201",
+        "desc": "回读验证修改已生效"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_DMZLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_DMZLists",
+        "text": "192.168.1.201",
+        "desc": "删除后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-NAT-011_dmz_crud",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-NAT-012",
+    "title": "DMZ 非法主机 IP 被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:nat",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备已存在启用的 INTERNET WAN 连接，对应规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/nat/dmz",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_wanSelect",
+        "desc": "打开 WAN 下拉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待下拉展开"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可用 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DMZHostIP",
+        "value": "999.1.1.1",
+        "desc": "填写非法 DMZ 主机 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DMZHostIP) .el-form-item__error",
+        "text": "Please enter a valid IPv4 address.",
+        "desc": "非法 IP 提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_DMZLists",
+        "text": "999.1.1.1",
+        "desc": "非法规则未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-NAT-012_dmz_ip_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-NAT-013",
+    "title": "DMZ 同一 WAN 重复规则被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:nat",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备已存在启用的 INTERNET WAN 连接，对应规则列表为出厂空状态（如有历史规则请先手工清空）；基线设备所选 WAN 上无既有 DMZ 配置（如有请先手工删除）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/nat/dmz",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_wanSelect",
+        "desc": "打开 WAN 下拉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待下拉展开"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可用 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_DMZEnable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DMZHostIP",
+        "value": "192.168.1.210",
+        "desc": "填写 DMZ 主机 IP 192.168.1.210"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_DMZLists",
+        "text": "192.168.1.210",
+        "desc": "回读验证首条 DMZ 已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "再次点击 Add"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_wanSelect",
+        "desc": "打开 WAN 下拉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待下拉展开"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null) { items[i].click(); return items[i].innerText; } } return false; })()",
+        "desc": "选择第一个可用 WAN 选项"
+      },
+      {
+        "action": "real.wait",
+        "ms": "500",
+        "desc": "等待选择生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DMZHostIP",
+        "value": "192.168.1.211",
+        "desc": "填写第二条 DMZ 主机 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发唯一性校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_wanSelect) .el-form-item__error",
+        "text": "Each WAN have only one DMZ configuration.",
+        "desc": "唯一性提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_DMZLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_DMZLists",
+        "text": "192.168.1.210",
+        "desc": "清理后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-NAT-013_dmz_onlyone",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

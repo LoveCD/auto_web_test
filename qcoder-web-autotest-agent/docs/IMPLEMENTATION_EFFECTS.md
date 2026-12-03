@@ -141,7 +141,7 @@ Mock 与 real 共用同一 StepRunner，用例格式统一，CI 无设备环境�
 
 ## 6. 截图输出
 
-- 每个运行目录 `reports/{run_id}_{operator}_{env}_{suite}/screenshots/`
+- 每个运行目录 `runs/{run_id}_{operator}_{env}_{suite}/screenshots/`
 - PASS 截图按步骤命名（`gen_wifiAdvanced_5g_01_loaded.png` 等）
 - FAIL 截图带 `FAIL_TC-*` 前缀，失败瞬间自动抓取，便于定位
 - navigation 套件输出全部 L3 菜单页面截图（全页面 UI 覆盖证据）
@@ -187,7 +187,7 @@ Mock 与 real 共用同一 StepRunner，用例格式统一，CI 无设备环境�
 
 ### 9.2 仓库配套
 
-- `LICENSE`（MIT）、`.gitignore`（排除 `.env`/`reports/`/`*.docx`/`node_modules/`/`__pycache__`/生成用例等，
+- `LICENSE`（MIT）、`.gitignore`（排除 `.env`/`runs/`/`*.docx`/`node_modules/`/`__pycache__`/生成用例等，
   例外放行 `skill_dist/*.zip`）、`README.md` GitHub 化重写
 - `.github/workflows/ci.yml`：Python（mock 套件 + NL 生成器）+ Node（e2e_bootstrap 基线）双 job 离线 CI
 - `docs/USAGE.md` 新增 `.env` 配置说明与 e2e_bootstrap 章节

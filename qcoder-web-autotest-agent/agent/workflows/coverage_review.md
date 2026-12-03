@@ -8,7 +8,7 @@
 
 - 需求范围：`requirements/<product>_scope.md`
 - 用例库：`cases/<product>/**/*.json`（API）、`cases/<product>/**/*.yaml`（Web UI）
-- 执行报告：`reports/**/result.json`
+- 执行报告：`runs/**/result.json`
 
 ## Coverage Dimensions
 

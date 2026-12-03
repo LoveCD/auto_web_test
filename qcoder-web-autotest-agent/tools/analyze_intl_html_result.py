@@ -9,7 +9,7 @@ import os
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-RESULT_DIR = os.path.join(ROOT, "reports", "intl_real_html")
+RESULT_DIR = os.path.join(ROOT, "runs", "intl_real_html")
 
 
 def classify(error):

@@ -1,0 +1,249 @@
+[
+  {
+    "id": "INTL-MEDIA-001",
+    "title": "FTP 媒体共享配置查询展示",
+    "priority": "P2",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:application",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，已登录，浏览器可访问 192.168.1.1",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_application_L1",
+        "l2": "fhId_mediaShare_L2",
+        "desc": "进入媒体共享页"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "mediaShare",
+        "desc": "URL 应包含 mediaShare 路由"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "media.ftp_enable",
+        "desc": "FTP 启用选项可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-MEDIA-001_query",
+        "desc": "截图媒体共享配置查询结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-MEDIA-002",
+    "title": "FTP 使能开关动态切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:application",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；FTP 服务器开关可操作",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/mediaShare/ftp",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var on = document.querySelector('#fhId_Enable'); var off = document.querySelector('#fhId_disable'); window.__ftp = (on && on.classList.contains('is-checked')) ? '1' : '0'; return true; })()",
+        "desc": "记录当前 FTP 开关状态"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var on = document.querySelector('#fhId_Enable'); var off = document.querySelector('#fhId_disable'); var isOn = !!(on && on.classList.contains('is-checked')); var t = isOn ? off : on; if (!t) return false; t.click(); window.__ftpNew = isOn ? '0' : '1'; return true; })()",
+        "desc": "切换到相反状态"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var el = document.querySelector(window.__ftpNew === '1' ? '#fhId_Enable' : '#fhId_disable'); return !!(el && el.classList.contains('is-checked')); })()",
+        "desc": "回读断言新状态已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var t = document.querySelector(window.__ftpNew === '1' ? '#fhId_disable' : '#fhId_Enable'); if (!t) return false; t.click(); return true; })()",
+        "desc": "切回原状态恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var el = document.querySelector(window.__ftpNew === '1' ? '#fhId_disable' : '#fhId_Enable'); return !!(el && el.classList.contains('is-checked')); })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-MEDIA-002_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-MEDIA-003",
+    "title": "FTP 用户名含非法字符被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:application",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；FTP 服务器开关可操作",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/mediaShare/ftp",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var on = document.querySelector('#fhId_Enable'); var off = document.querySelector('#fhId_disable'); if (on && on.classList.contains('is-checked')) return true; if (off && off.classList.contains('is-checked')) { on.click(); return true; } return false; })()",
+        "desc": "确保 FTP 已使能以显示用户名字段"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待字段显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_FtpUserName input",
+        "value": "abc!@#",
+        "desc": "输入含特殊字符的用户名"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_FtpUserName) .el-form-item__error",
+        "text": "Please enter alphanumeric and '_'.",
+        "desc": "用户名非法字符提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-MEDIA-003_username",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-MEDIA-004",
+    "title": "FTP 密码 9 字符超长被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:application",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；FTP 服务器开关可操作",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/application/mediaShare/ftp",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var on = document.querySelector('#fhId_Enable'); var off = document.querySelector('#fhId_disable'); if (on && on.classList.contains('is-checked')) return true; if (off && off.classList.contains('is-checked')) { on.click(); return true; } return false; })()",
+        "desc": "确保 FTP 已使能以显示密码字段"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待字段显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_FtpPassword input",
+        "value": "123456789",
+        "desc": "输入 9 位超长密码（BVA 离点）"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_FtpPassword) .el-form-item__error",
+        "text": "Please enter 1-8 characters.",
+        "desc": "密码超长提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-MEDIA-004_pwd",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

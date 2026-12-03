@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """生成《烽火 HG3142F2 真机 Web 自动化测试报告.docx》到项目根目录。
 
-数据来源：reports/ 下最新的 smoke / regression / navigation 报告目录。
+数据来源：runs/ 下最新的 smoke / regression / navigation 报告目录。
 用法：
     python tools/gen_word_report.py
 """
@@ -11,7 +11,7 @@ import glob
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-REPORTS = os.path.join(ROOT, "reports")
+REPORTS = os.path.join(ROOT, "runs")
 OUT_PATH = os.path.join(ROOT, "烽火HG3142F2真机Web自动化测试报告.docx")
 
 sys.path.insert(0, ROOT)
@@ -242,7 +242,7 @@ def main():
                   ["执行框架", "Python + Playwright（chromium，headless）"],
                   ["真机会话", "keywords/real_keywords.py（RealWebSession）"],
                   ["用例定义", "operators/cm/cases/*.json（smoke/regression/navigation）"],
-                  ["报告产物", "reports/<run_id>_cm_real_<suite>/（result.json / report.html / 截图）"],
+                  ["报告产物", "runs/<run_id>_cm_real_<suite>/（result.json / report.html / 截图）"],
                   ["自然语言生成", "generator/generate_case.py（UI 源码索引 + 需求差距检测）"],
                   ["Skill 封装", "qcoder-web-autotest（WorkBuddy 项目级 + QCoder SkillHub 双端）"],
               ],

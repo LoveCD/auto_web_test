@@ -9,7 +9,7 @@
 - 版本号
 - 修改点说明
 - 用例库：`cases/<product>/**/*.json`（API）、`cases/<product>/**/*.yaml`（Web UI）
-- 历史失败记录：`reports/**/result.json`
+- 历史失败记录：`runs/**/result.json`
 
 ## Selection Rules
 

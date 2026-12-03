@@ -1,0 +1,591 @@
+[
+  {
+    "id": "INTL-FIREWALL-SMK-003",
+    "title": "URL 过滤页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:firewall",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/urlFilter",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "urlFilter",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_firewall_white",
+        "desc": "URL 过滤规则区可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-SMK-003",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-024",
+    "title": "URL 过滤模式开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）；设备出厂基线为 URL 过滤 Enable+White List 模式（若否请先手工恢复）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/urlFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_firewall_disable",
+        "desc": "选择 Disable 模式"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onModeApply",
+        "desc": "点击 Apply 应用模式"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待模式生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_firewall_disable",
+        "desc": "回读断言 Disable 模式已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_firewall_enable",
+        "desc": "切回 Enable 模式恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onModeApply",
+        "desc": "点击 Apply 应用模式"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待模式生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_firewall_enable",
+        "desc": "回读断言 Enable 模式已恢复"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_firewall_black",
+        "desc": "切换到 Black List 模式"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onModeApply",
+        "desc": "点击 Apply 应用模式"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待模式生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_firewall_black",
+        "desc": "回读断言 Black List 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_firewall_white",
+        "desc": "切回 White List 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onModeApply",
+        "desc": "点击 Apply 应用模式"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待模式生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_firewall_white",
+        "desc": "回读断言 White List 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-024_url_mode",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-025",
+    "title": "URL 过滤规则新增修改删除完整链路回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）；若页面当前为 TimeLimit 模式请先切回非限时模式",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/urlFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_URL",
+        "value": "www.testfilter.com",
+        "desc": "填写 URL 地址"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var box = document.querySelector('#fhId_Time') || document.querySelector('#fhId_TotalTime'); if (!box) return false; var ins = box.querySelectorAll('input'); if (!ins.length) return false; ins[0].value = '08:00'; ins[0].dispatchEvent(new Event('input', {bubbles: true})); if (ins.length > 1) { ins[1].value = '20:00'; ins[1].dispatchEvent(new Event('input', {bubbles: true})); } ins[ins.length - 1].dispatchEvent(new Event('change', {bubbles: true})); return true; })()",
+        "desc": "填写生效时间段 08:00-20:00"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_Enable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "www.testfilter.com",
+        "desc": "回读验证新规则已生成"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var img = document.querySelector('#fhId_URLFilterLists .edit_icon'); if(!img) return false; img.parentElement.click(); return true; })()",
+        "desc": "点击第一行编辑图标"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待抽屉展开"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_URL",
+        "value": "www.testfilter2.com",
+        "desc": "修改 URL 地址"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交修改"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待修改生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "www.testfilter2.com",
+        "desc": "回读验证修改已生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "www.testfilter.com",
+        "desc": "回读验证旧值已消失"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_URLFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "www.testfilter2.com",
+        "desc": "删除后规则无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-025_url_crud",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-026",
+    "title": "URL 过滤非法协议头地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/urlFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_URL",
+        "value": "rtsp://www.test.com",
+        "desc": "输入非法协议头 URL"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_URL) .el-form-item__error",
+        "text": "Please enter a valid URL address.",
+        "desc": "URL 非法提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "rtsp://",
+        "desc": "非法规则未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-026_url_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-027",
+    "title": "URL 过滤重复地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）；若页面当前为 TimeLimit 模式请先切回非限时模式",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/urlFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_URL",
+        "value": "www.dupurl.com",
+        "desc": "填写 URL 地址"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var box = document.querySelector('#fhId_Time') || document.querySelector('#fhId_TotalTime'); if (!box) return false; var ins = box.querySelectorAll('input'); if (!ins.length) return false; ins[0].value = '08:00'; ins[0].dispatchEvent(new Event('input', {bubbles: true})); if (ins.length > 1) { ins[1].value = '20:00'; ins[1].dispatchEvent(new Event('input', {bubbles: true})); } ins[ins.length - 1].dispatchEvent(new Event('change', {bubbles: true})); return true; })()",
+        "desc": "填写生效时间段"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_Enable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "www.dupurl.com",
+        "desc": "回读验证首条规则已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "再次点击 Add 新增"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_URL",
+        "value": "www.dupurl.com",
+        "desc": "填写重复 URL 地址"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_Enable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发查重校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_URL) .el-form-item__error",
+        "text": "The URL address already exists.",
+        "desc": "重复 URL 提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_URLFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "www.dupurl.com",
+        "desc": "清理后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-027_url_dup",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-028",
+    "title": "URL 过滤生效时间未选择提交被拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）；若页面当前为 TimeLimit 模式请先切回非限时模式",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/urlFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_URL",
+        "value": "www.notime.com",
+        "desc": "填写 URL 地址"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_Enable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发必填校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_Time) .el-form-item__error",
+        "text": "Please select time.",
+        "desc": "时间必填提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_URLFilterLists",
+        "text": "www.notime.com",
+        "desc": "未填时间规则未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-028_url_time_required",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

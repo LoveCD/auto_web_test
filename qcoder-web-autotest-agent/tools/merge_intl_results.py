@@ -1,15 +1,15 @@
 """合并结果集：以全量回归结果为基线，并入用例修订后重跑的结果，生成可出报告的合并 run 目录。
 
-基线：reports/intl_real_html/20260910_183752/result.json（老 UI 全量，排除手机端，193 条）
-覆盖：2026-09-11 修订后重跑的单条/单套件结果 reports/intl/html/<run_id>/result.json
+基线：runs/intl_real_html/20260910_183752/result.json（老 UI 全量，排除手机端，193 条）
+覆盖：2026-09-11 修订后重跑的单条/单套件结果 runs/intl/html/<run_id>/result.json
 """
 import json
 import os
 from datetime import datetime
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BASE_DIR = os.path.join(ROOT, "reports", "intl_real_html", "20260910_183752")
-SINGLE_DIR = os.path.join(ROOT, "reports", "intl", "html")
+BASE_DIR = os.path.join(ROOT, "runs", "intl_real_html", "20260910_183752")
+SINGLE_DIR = os.path.join(ROOT, "runs", "intl", "html")
 
 # 覆盖来源（按用例取最新一次重跑结果）
 OVERRIDES = {
@@ -64,7 +64,7 @@ def main():
     executed = total - skipped
 
     out_id = datetime.now().strftime("%Y%m%d_%H%M%S") + "_merged"
-    out_dir = os.path.join(ROOT, "reports", "intl_real_html", out_id)
+    out_dir = os.path.join(ROOT, "runs", "intl_real_html", out_id)
     os.makedirs(out_dir, exist_ok=True)
 
     result = {

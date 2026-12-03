@@ -11,7 +11,7 @@ import datetime
 import json
 import os
 
-REPORT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reports")
+REPORT_ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "runs")
 
 
 def new_run_id(suite: str) -> str:

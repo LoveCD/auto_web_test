@@ -1,0 +1,97 @@
+[
+  {
+    "id": "INTL-REBOOT-SMK-001",
+    "title": "恢复出厂设置页面可访问（不触发恢复）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:system",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/management/deviceManagement/restoreDefault",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "restoreDefault",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_Restore",
+        "desc": "恢复出厂按钮可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REBOOT-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-REBOOT-006",
+    "title": "restoreDefault 点击 Restore 弹确认框并取消不恢复",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:system",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；本用例仅取消确认框，不执行恢复",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/management/deviceManagement/restoreDefault",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Restore",
+        "desc": "点击 Restore 按钮"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "restore",
+        "desc": "确认对话框出现且含 restore 提示"
+      },
+      {
+        "action": "real.click_confirm",
+        "accept": false,
+        "desc": "点击 Cancel 取消"
+      },
+      {
+        "action": "real.assert_confirm_hidden",
+        "desc": "确认框关闭"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "restoreDefault",
+        "desc": "仍停留在恢复出厂页面（未触发恢复）"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-REBOOT-006_cancel",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

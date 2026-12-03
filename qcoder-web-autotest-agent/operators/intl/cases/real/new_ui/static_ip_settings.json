@@ -1,0 +1,747 @@
+[
+  {
+    "id": "INTL-LAN-SMK-001",
+    "title": "静态 IP 设置页面可访问（DHCP 静态绑定列表）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:lan",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "staticIPSettings",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_StaticDhcpLists",
+        "desc": "静态 DHCP 列表可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-027",
+    "title": "静态 IP 绑定新增修改删除完整链路回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态绑定列表为出厂空状态（如有历史记录请先手工清空）；绑定 IP 需落在设备 DHCP 池内（基线池通常为 192.168.1.100-200，若设备池不同请换池内 IP）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.150",
+        "desc": "填写绑定 IP 192.168.1.150"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "AA:BB:CC:DD:EE:21",
+        "desc": "填写绑定 MAC AA:BB:CC:DD:EE:21"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.150",
+        "desc": "回读验证绑定已生成"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var img = document.querySelector('#fhId_StaticDhcpLists .edit_icon'); if(!img) return false; img.parentElement.click(); return true; })()",
+        "desc": "点击第一行编辑图标"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待抽屉展开"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.151",
+        "desc": "修改绑定 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交修改"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待修改生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.151",
+        "desc": "回读验证修改已生效"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticDhcpLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.151",
+        "desc": "删除后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-027_sip_crud",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-028",
+    "title": "静态 IP 绑定非法 IP 地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态绑定列表为出厂空状态（如有历史记录请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "999.1.1.1",
+        "desc": "输入非法 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "AA:BB:CC:DD:EE:29",
+        "desc": "填写合法 MAC"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_IPAddress) .el-form-item__error",
+        "text": "Please enter a valid IPv4 address.",
+        "desc": "非法 IP 提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "999.1.1.1",
+        "desc": "非法绑定未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-028_sip_ip_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-029",
+    "title": "静态 IP 绑定非法 MAC 地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态绑定列表为出厂空状态（如有历史记录请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.155",
+        "desc": "填写合法 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "GG:BB:CC:DD:EE:FF",
+        "desc": "输入非法 MAC"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_MACAddress) .el-form-item__error",
+        "text": "Please enter a valid MAC address.",
+        "desc": "非法 MAC 提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "GG:BB:CC:DD:EE:FF",
+        "desc": "非法绑定未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-029_sip_mac_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-030",
+    "title": "静态 IP 绑定重复 IP 地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态绑定列表为出厂空状态（如有历史记录请先手工清空）；绑定 IP 需落在设备 DHCP 池内",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.152",
+        "desc": "填写绑定 IP 192.168.1.152"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "AA:BB:CC:DD:EE:22",
+        "desc": "填写绑定 MAC AA:BB:CC:DD:EE:22"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.152",
+        "desc": "回读验证首条绑定已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "再次点击 Add"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.152",
+        "desc": "填写重复 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "AA:BB:CC:DD:EE:24",
+        "desc": "填写不同 MAC"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发查重校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_IPAddress) .el-form-item__error",
+        "text": "IP address is already in use.",
+        "desc": "重复 IP 提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticDhcpLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.152",
+        "desc": "清理后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-030_sip_ip_dup",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-031",
+    "title": "静态 IP 绑定重复 MAC 地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:lan",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态绑定列表为出厂空状态（如有历史记录请先手工清空）；绑定 IP 需落在设备 DHCP 池内",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.153",
+        "desc": "填写绑定 IP 192.168.1.153"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "AA:BB:CC:DD:EE:23",
+        "desc": "填写绑定 MAC AA:BB:CC:DD:EE:23"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.153",
+        "desc": "回读验证首条绑定已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "再次点击 Add"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.154",
+        "desc": "填写不同 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "AA:BB:CC:DD:EE:23",
+        "desc": "填写重复 MAC"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发查重校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_MACAddress) .el-form-item__error",
+        "text": "MAC address is already in use.",
+        "desc": "重复 MAC 提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticDhcpLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "AA:BB:CC:DD:EE:23",
+        "desc": "清理后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-031_sip_mac_dup",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-LAN-032",
+    "title": "静态 IP 绑定刷新与跨会话回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:lan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，静态绑定列表为出厂空状态（如有历史记录请先手工清空）；绑定 IP 需落在设备 DHCP 池内",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_IPAddress",
+        "value": "192.168.1.156",
+        "desc": "填写绑定 IP 192.168.1.156"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MACAddress",
+        "value": "AA:BB:CC:DD:EE:26",
+        "desc": "填写绑定 MAC AA:BB:CC:DD:EE:26"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.156",
+        "desc": "回读验证绑定已生成"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "刷新页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.156",
+        "desc": "刷新后回读一致"
+      },
+      {
+        "action": "real.logout",
+        "desc": "登出"
+      },
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "重新登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/lanSettings/staticIPSettings",
+        "desc": "直达静态绑定页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.156",
+        "desc": "跨会话回读一致"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_StaticDhcpLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_StaticDhcpLists",
+        "text": "192.168.1.156",
+        "desc": "清理后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-LAN-032_sip_persist",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

@@ -1,0 +1,178 @@
+[
+  {
+    "id": "INTL-WIFI-SMK-003",
+    "title": "WPS 页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:wifi",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wps",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wps",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_selSSID",
+        "desc": "WPS SSID 选择控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-SMK-003",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-027",
+    "title": "WPS 使能开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 WPS Enable 勾选",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wps",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.uncheck",
+        "selector": "#fhId_Enable",
+        "desc": "取消勾选 WPS 使能"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApplyEnable",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_unchecked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言已去使能"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_Enable",
+        "desc": "重新勾选恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApplyEnable",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言已恢复使能"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-027_wps_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-028",
+    "title": "WPS PIN 码非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；用例仅在 PIN 模式下做非法值校验，不提交合法 PIN 变更",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wps",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_WPSPIN",
+        "desc": "切换到 PIN 方法"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待 PIN 输入框显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_WPSPINCode",
+        "value": "123",
+        "desc": "输入非法短 PIN"
+      },
+      {
+        "action": "real.click",
+        "selector": "body",
+        "desc": "点击空白处触发 blur 校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1200",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "body",
+        "text": "PIN code is illegal!",
+        "desc": "PIN 非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-028_wps_pin_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

@@ -1,0 +1,460 @@
+[
+  {
+    "id": "INTL-FIREWALL-SMK-002",
+    "title": "DHCP 过滤页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:firewall",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/dhcpFilter",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "dhcpFilter",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_firewall_white",
+        "desc": "DHCP 过滤规则区可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-SMK-002",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-020",
+    "title": "DHCP 过滤模式开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）；设备出厂基线为 DHCP 过滤 Enable 模式（若否请先手工置为 Enable）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/dhcpFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_firewall_disable",
+        "desc": "选择 Disable 模式"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onModeApply",
+        "desc": "点击 Apply 应用模式"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待模式生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_firewall_disable",
+        "desc": "回读断言 Disable 模式已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_firewall_enable",
+        "desc": "切回 Enable 模式恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onModeApply",
+        "desc": "点击 Apply 应用模式"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待模式生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_firewall_enable",
+        "desc": "回读断言 Enable 模式已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-020_dhcp_mode",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-021",
+    "title": "DHCP 过滤规则新增修改删除完整链路回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/dhcpFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MAC",
+        "value": "AA:BB:CC:DD:EE:01",
+        "desc": "填写 MAC 地址"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_Enable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_DHCPFilterLists",
+        "text": "AA:BB:CC:DD:EE:01",
+        "desc": "回读验证新规则已生成"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var img = document.querySelector('#fhId_DHCPFilterLists .edit_icon'); if(!img) return false; img.parentElement.click(); return true; })()",
+        "desc": "点击第一行编辑图标"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待抽屉展开"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MAC",
+        "value": "AA:BB:CC:DD:EE:02",
+        "desc": "修改 MAC 地址"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交修改"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待修改生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_DHCPFilterLists",
+        "text": "AA:BB:CC:DD:EE:02",
+        "desc": "回读验证修改已生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_DHCPFilterLists",
+        "text": "AA:BB:CC:DD:EE:01",
+        "desc": "回读验证旧值已消失"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_DHCPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_DHCPFilterLists",
+        "text": "AA:BB:CC:DD:EE:02",
+        "desc": "删除后规则无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-021_dhcp_crud",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-022",
+    "title": "DHCP 过滤非法 MAC 地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/dhcpFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MAC",
+        "value": "AA:BB:CC",
+        "desc": "输入非法短 MAC"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_MAC) .el-form-item__error",
+        "text": "Please enter a valid MAC address.",
+        "desc": "MAC 格式错误提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_DHCPFilterLists",
+        "text": "AA:BB:CC",
+        "desc": "非法规则未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-022_dhcp_mac_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-023",
+    "title": "DHCP 过滤重复 MAC 地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，对应过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/dhcpFilter",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MAC",
+        "value": "AA:BB:CC:DD:EE:03",
+        "desc": "填写 MAC 地址"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_Enable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_DHCPFilterLists",
+        "text": "AA:BB:CC:DD:EE:03",
+        "desc": "回读验证首条规则已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "再次点击 Add 新增"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_MAC",
+        "value": "AA:BB:CC:DD:EE:03",
+        "desc": "填写重复 MAC 地址"
+      },
+      {
+        "action": "real.select_option",
+        "selector": "#fhId_Enable",
+        "option_text": "Enable",
+        "desc": "选择 Enable"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发查重校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_MAC) .el-form-item__error",
+        "text": "The MAC address already exists.",
+        "desc": "重复 MAC 提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_DHCPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_DHCPFilterLists",
+        "text": "AA:BB:CC:DD:EE:03",
+        "desc": "清理后无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-023_dhcp_mac_dup",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

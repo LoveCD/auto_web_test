@@ -217,7 +217,7 @@ navigation 套件在真实设备上遍历 `aside.fh_nav_menu`（Element UI el-me
 **真实设备行为发现（Log）：**
 
 1. **Log 页有两个下拉框**：LogLevel（`#fhId_LogLevel`）与 LogViewLevel（`#fhId_LogViewLevel`）均为 8 级（Emergency~Debugging），共用 Element UI 下拉面板，选项同时渲染在 DOM 中。
-2. **select_option 多下拉定位修复**：原 `run_intl_real.py` 的 `select_option` 用 `.el-select-dropdown__item:has-text(...)` 定位，在多下拉框页面会匹配到隐藏面板的同名选项而失败。已改为 `.filter(has_text=...).filter(visible=True)` 基于 `is_visible()` 精确过滤，并回归验证 NAT/DDNS/Remote 套件均通过。
+2. **select_option 多下拉定位修复**：原 `run_intl_real_new_ui.py` 的 `select_option` 用 `.el-select-dropdown__item:has-text(...)` 定位，在多下拉框页面会匹配到隐藏面板的同名选项而失败。已改为 `.filter(has_text=...).filter(visible=True)` 基于 `is_visible()` 精确过滤，并回归验证 NAT/DDNS/Remote 套件均通过。
 
 ### 真实设备行为发现（重要）
 
@@ -293,7 +293,7 @@ navigation 套件在真实设备上遍历 `aside.fh_nav_menu`（Element UI el-me
   python runner/run_suite.py --operator intl --env real --suite navigation
   ```
 - 运行指定模块用例：`--suite <smoke|regression|模块名>`
-- 报告输出：`reports/<时间戳>_intl_real_<suite>/`
+- 报告输出：`runs/<时间戳>_intl_real_<suite>/`
 
 > 备注：项目路径含全角括号 `（new）`，在 shell 中直接传参会编码失败，需通过 Python 启动器（glob 定位 + 按 profile 的 `real.base_url=192.168.1.1` 选目录）运行。
 
@@ -313,7 +313,7 @@ navigation 套件在真实设备上遍历 `aside.fh_nav_menu`（Element UI el-me
 **本轮修复：**
 
 1. **LOGIN-008 修复**：连续 3 次错误密码触发账号锁定，但设备返回锁定提示有延迟（前 2 次错误处理占时）。已在每次错误登录后增加等待（3s/3s/5s），锁定提示可靠出现，LOGIN-008 真机通过。
-2. **select_option 多下拉定位修复**：`run_intl_real.py` 的 `select_option` 原用 `.el-select-dropdown__item:has-text(...)` 定位，在 Log 页（LogLevel/LogViewLevel 两个下拉共用面板）会匹配到隐藏面板的同名选项。已改为 `.filter(has_text=...).filter(visible=True)` 基于 `is_visible()` 精确过滤，并回归验证 NAT/DDNS/Remote 套件均通过。
+2. **select_option 多下拉定位修复**：`run_intl_real_new_ui.py` 的 `select_option` 原用 `.el-select-dropdown__item:has-text(...)` 定位，在 Log 页（LogLevel/LogViewLevel 两个下拉共用面板）会匹配到隐藏面板的同名选项。已改为 `.filter(has_text=...).filter(visible=True)` 基于 `is_visible()` 精确过滤，并回归验证 NAT/DDNS/Remote 套件均通过。
 3. **全量回归套件顺序调整**：将 `login.json`（LOGIN-008 触发账号锁定 1 分钟）与 `lan.json`（修改 DHCP 触发网络重启）移至全量回归末尾，避免其副作用波及其它套件，消除大规模级联失败。
 4. **LAN 租约修改也触发网络重启**：全量回归确认 LAN-002 修改 DHCP 租约后设备网络重启，导致 LAN-003 恢复时连接中断（`ERR_CONNECTION_ABORTED`），与 DHCP 池修改行为一致。LAN 配置类修改（池/租约/DNS）均触发网络重启，仅适合隔离运行。
 
@@ -323,7 +323,7 @@ navigation 套件在真实设备上遍历 `aside.fh_nav_menu`（Element UI el-me
 
 HG6142HT 真机固件开启 HTTPS 强制跳转：HTTP 请求 301 → HTTPS，且证书为设备自签名。原执行器固定 `http://` BASE_URL，Chromium 默认拒绝自签证书，导致所有用例 `net::ERR_CERT_AUTHORITY_INVALID` 全挂。
 
-### 改动（runner/run_intl_real.py）
+### 改动（runner/run_intl_real_new_ui.py）
 
 1. **`--scheme` 自然语言协议选择**：
    - HTTPS 关键词：`https` / `加密` / `安全` / `TLS` / `SSL` / `证书`
@@ -336,9 +336,9 @@ HG6142HT 真机固件开启 HTTPS 强制跳转：HTTP 请求 301 → HTTPS，且
 ### 用法示例
 
 ```
-python runner/run_intl_real.py --suite status --scheme "自动探测"   # 默认，HTTPS 优先
-python runner/run_intl_real.py --suite status --scheme "https加密访问"
-python runner/run_intl_real.py --suite status --scheme "http明文"   # 设备端仍 301 → HTTPS，属设备安全策略
+python runner/run_intl_real_new_ui.py --suite status --scheme "自动探测"   # 默认，HTTPS 优先
+python runner/run_intl_real_new_ui.py --suite status --scheme "https加密访问"
+python runner/run_intl_real_new_ui.py --suite status --scheme "http明文"   # 设备端仍 301 → HTTPS，属设备安全策略
 ```
 
 ### 验证（2026-09-03，HG6142HT）

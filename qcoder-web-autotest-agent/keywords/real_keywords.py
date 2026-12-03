@@ -12,7 +12,7 @@ class RealWebSession:
         self.selectors = selectors
         self.env_cfg = profile["env"][profile.get("active_env", "real")]
         self.base_url = self.env_cfg["base_url"].rstrip("/")
-        self.report_dir = report_dir or os.path.join(os.getcwd(), "reports")
+        self.report_dir = report_dir or os.path.join(os.getcwd(), "runs")
         self.screenshot_dir = os.path.join(self.report_dir, "screenshots")
         os.makedirs(self.screenshot_dir, exist_ok=True)
         self.playwright = None

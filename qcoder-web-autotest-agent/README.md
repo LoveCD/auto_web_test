@@ -59,7 +59,7 @@ python runner/run_suite.py --operator cm --env real --suite navigation
 python mock_web_ui/server.py          # 或由执行器自动拉起
 python runner/run_suite.py --operator intl --env mock --suite smoke
 
-# 生成 Word 测试报告（读取 reports/ 最新结果）
+# 生成 Word 测试报告（读取 runs/ 最新结果）
 pip install python-docx
 python tools/gen_word_report.py
 ```
@@ -102,7 +102,7 @@ qcoder-web-autotest-agent/
 ├── e2e_bootstrap/                        # Node 端 Playwright E2E 基线（用例骨架生成 + DOCX 报告模板）
 ├── agent/workflows/                      # QCoder AI 工作流模板
 ├── cases/  profiles/  pages/             # 早期基线版本遗留（INTL mock）
-├── reports/                              # 执行报告（自动生成，gitignore）
+├── runs/                              # 执行报告（自动生成，gitignore）
 └── docs/                                 # 使用方法 + 部署方法 + 实现效果
 ```
 

@@ -8,9 +8,14 @@
 而执行器为每条用例新建独立 context（会话隔离），因此 N 条用例就要登录 N 次
 （wifi 4 页 103 条用例 ≈ 102 次登录，纯浪费约 8 分钟）。
 
-本工具把「标准登录四步」替换为单步 `real.ensure_login`：
-  - 执行器（runner/run_intl_real_html.py）在 run 开始时登录一次并保存
-    storage_state；以 ensure_login / open_page 开头的用例建 context 时注入该存档
+本工具把用例开头的登录前置替换为单步 `real.ensure_login`，支持两种前置形态：
+  1. 「标准登录四步」：navigate /login.html → fill #user_name → fill #loginpp → click #login_btn
+     （老 UI html 套件与 new_ui 的部分用例）；
+  2. 「navigate + real.login」两步：navigate /login.html → real.login
+     （new_ui 套件主流形态，role 必须为 admin、expect 必须为 True）。
+
+  - 执行器（runner/run_intl_real_html.py / runner/run_intl_real_new_ui.py）在 run 开始时登录
+    一次并保存 storage_state；以 ensure_login 开头的用例建 context 时注入该存档
     → 整个 run 只登录一次（按页单独执行时即「每页一次」）；
   - 某条用例把会话登出销毁后，下一条的 ensure_login 会自动重登并刷新存档；
   - 未声明复用语义的用例（未登录拦截、登录流程、错误密码等）不注入会话，
@@ -20,10 +25,11 @@
 
 安全护栏（2026-09-18 加固，批量应用前的必要保护）
 -----------------------------------------------
-「标准登录四步」必须是**纯前置条件**才会被收敛，判据三重：
-1. 动作/选择器序列完全一致（navigate /login.html → fill #user_name → fill #loginpp → click #login_btn）；
-2. **两个 fill 的取值严格等于** ``${QCT_INTL_ADMIN_USER}`` / ``${QCT_INTL_ADMIN_PASS}``
-   （否则说明登录/输入本身即被测点，如错误密码、空用户名、登录框 XSS 注入）；
+登录前置必须是**纯前置条件**才会被收敛，判据三重：
+1. 动作/选择器序列完全一致（两种形态见上；「navigate + real.login」形态还要求
+   role=admin（缺省同）、expect=True（缺省同），否则登录即被测点）；
+2. 「标准四步」的两个 fill 取值严格等于 ``${QCT_INTL_ADMIN_USER}`` /
+   ``${QCT_INTL_ADMIN_PASS}``（否则说明登录/输入本身即被测点，如错误密码、空用户名、登录框 XSS 注入）；
 3. 用例尾部不含登录失败/锁定类断言（``assert_login_error`` / ``assert_login_stays`` / ``.login_error_hint``）。
 另外 ``login.json`` / ``security.json`` 整个文件默认跳过——收敛后执行器会给它们注入会话，
 「未登录态」「锁定态」的断言落点会变（可用 ``--force-files`` 强制）。
@@ -35,6 +41,8 @@
     python tools/apply_single_login.py --glob "operators/intl/cases/real/html/wifi*.json"
     # 批量收敛全部页面（推荐先 --dry-run 复核）
     python tools/apply_single_login.py --glob "operators/intl/cases/real/html/*.json"
+    # new_ui（SPA 新 UI）套件：同时收敛「标准四步」与「navigate + real.login」两种前置
+    python tools/apply_single_login.py --glob "operators/intl/cases/real/new_ui/*.json"
 """
 import argparse
 import glob as _glob
@@ -60,7 +68,7 @@ LOGIN_FAIL_SELECTORS = ("login_error_hint",)
 SKIP_FILES = {"login.json", "security.json"}
 
 
-def is_std_login_block(steps):
+def is_std4_login_block(steps):
     """是否为用例开头的「标准登录四步」：访问登录页 → 填用户名 → 填密码 → 点登录。
 
     双重判据（2026-09-18 加固）：除动作/选择器外，还要求两个 fill 的取值严格等于
@@ -77,13 +85,55 @@ def is_std_login_block(steps):
                 and h[3].get("action") == "real.click" and h[3].get("selector") == "#login_btn")
 
 
-def _has_login_failure_semantics(case):
+def is_std2_login_block(steps):
+    """是否为用例开头的「navigate + real.login」两步登录（new_ui 套件主流形态）。
+
+    护栏：role 必须为 admin（缺省同）、expect 必须为 True（缺省同）。
+    role=user / expect=false 说明登录本身即被测点，绝不能收敛。
+    """
+    h = steps[:2]
+    return bool(len(h) >= 2
+                and h[0].get("action") == "real.navigate" and h[0].get("path") == "/login.html"
+                and h[1].get("action") == "real.login"
+                and h[1].get("role", "admin") == "admin"
+                and h[1].get("expect", True) is True)
+
+
+def is_std_login_block(steps):
+    """是否为用例开头的「纯登录前置」（两种形态任一），返回登录块长度（0=否）。"""
+    if is_std4_login_block(steps):
+        return 4
+    if is_std2_login_block(steps):
+        return 2
+    return 0
+
+
+def _has_login_failure_semantics(case, block_len):
     """尾部断言是否指向「登录失败/账号锁定」——是则登录是被测点，保留原样。"""
-    for s in (case.get("steps") or [])[4:]:
+    for s in (case.get("steps") or [])[block_len:]:
         if s.get("action") in LOGIN_FAIL_ACTIONS:
             return True
         sel = str(s.get("selector", ""))
         if any(x in sel for x in LOGIN_FAIL_SELECTORS):
+            return True
+    return False
+
+
+def _logout_without_relogin(case, block_len):
+    """登录块之后出现 logout，且其后不再重登 → 登出后的「未登录访问」是被测点，保留。
+
+    反例（可收敛）：登出后紧跟 real.login 重登的用例（如跨会话持久化验证），
+    登出只是构造重登前置，开头登录前置仍可收敛为 ensure_login。
+    """
+    seen_logout = False
+    for s in (case.get("steps") or [])[block_len:]:
+        if s.get("action") == "real.logout":
+            seen_logout = True
+            continue
+        if seen_logout:
+            if s.get("action") == "real.login":
+                seen_logout = False  # 登出后重登：重登是被测点，但开头前置仍可收敛
+                continue
             return True
     return False
 
@@ -104,18 +154,21 @@ def collapse_login_steps(cases):
     out, changed, kept, mid = [], [], [], []
     for case in cases:
         steps = case.get("steps") or []
-        has_mid_login = any(s.get("selector") in ("#user_name", "#loginpp")
-                            or s.get("action") == "real.login" for s in steps[4:])
-        if is_std_login_block(steps) and not _has_login_failure_semantics(case):
+        block_len = is_std_login_block(steps)
+        has_mid_login = bool(block_len) and any(
+            s.get("selector") in ("#user_name", "#loginpp")
+            or s.get("action") == "real.login" for s in steps[block_len:])
+        if block_len and not _has_login_failure_semantics(case, block_len) \
+                and not _logout_without_relogin(case, block_len):
             new_case = dict(case)
-            new_case["steps"] = [{"action": "real.ensure_login", "desc": STD_LOGIN_DESC}] + steps[4:]
+            new_case["steps"] = [{"action": "real.ensure_login", "desc": STD_LOGIN_DESC}] + steps[block_len:]
             out.append(new_case)
             changed.append(case.get("id"))
             if has_mid_login:
                 mid.append(case.get("id"))
         else:
             out.append(case)
-            if (has_mid_login or _has_login_failure_semantics(case)
+            if (has_mid_login or _has_login_failure_semantics(case, block_len)
                     or any(s.get("selector") in ("#user_name", "#loginpp")
                            or s.get("action") == "real.login" for s in steps)):
                 kept.append(case.get("id"))

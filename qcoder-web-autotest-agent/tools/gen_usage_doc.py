@@ -2,7 +2,7 @@
 """生成《开发使用说明与工作流简介》简易 Word 文档（v1.3 对齐 2026-09-04 优化）
 
 v1.3 变更（2026-09-04）：
-- INTL 执行器拆分：run_intl_real.py = 新 UI（SPA）专用；新增 run_intl_real_html.py = 老 UI（HTML 多页版）专用，执行器不再有 --variant
+- INTL 执行器拆分：run_intl_real_new_ui.py = 新 UI（SPA）专用；新增 run_intl_real_html.py = 老 UI（HTML 多页版）专用，执行器不再有 --variant
 - 老 UI 用例资产合并：html 17 模块 67 文件 201 条（原 6 套件 39 条，0828 线成果）
 - gen_intl_word.py 的 --variant 保留为报告数据源选择（reports/intl_real vs reports/intl_real_html）
 
@@ -146,10 +146,10 @@ add_code(doc, """需求 / 修改点 / 一句中文自然语言
    v
 (3) 设备 Profile + Selector 解析（运营商目录隔离，敏感信息经 .env 注入）
    v
-(4) 执行：CM runner/run_suite.py  /  INTL runner/run_intl_real.py（新 UI SPA）+ runner/run_intl_real_html.py（老 UI 多页），
+(4) 执行：CM runner/run_suite.py  /  INTL runner/run_intl_real_new_ui.py（新 UI SPA）+ runner/run_intl_real_html.py（老 UI 多页），
       --scheme 双协议自动探测 HTTPS 优先）   真机 Playwright + 截图 / 离线 Mock
    v
-(5) 自动报告：result.json（含逐用例耗时）+ 截图（reports/<run_id>/）
+(5) 自动报告：result.json（含逐用例耗时）+ 截图（runs/<run_id>/）
    v
 (6) Word 报告：tools/gen_intl_word.py（分析结论按本轮 result.json 动态生成）
       / gen_word_report.py（CM）/ e2e_bootstrap gen-case-doc.js（统一 DOCX 模板）
@@ -175,7 +175,7 @@ add_table(doc,
     [
         ["运营商", "--operator cm / intl", "中国移动（HG3142F2）/ 国际（HG6163FC1、HG6142HT）"],
         ["环境", "--env real / mock", "真机 Playwright + 截图 / 离线 Mock（可接 CI）"],
-        ["INTL 新 UI 入口", "runner/run_intl_real.py", "SPA 新 UI：24 套件 109 条；每用例独立 context、逐用例耗时"],
+        ["INTL 新 UI 入口", "runner/run_intl_real_new_ui.py", "SPA 新 UI：24 套件 109 条；每用例独立 context、逐用例耗时"],
         ["INTL 老 UI 入口", "runner/run_intl_real_html.py", "老 UI 多页版：17 模块 67 文件 201 条（0828 线合并）"],
         ["INTL 访问协议", "--scheme https / http / auto", "自然语言可选；auto=HTTPS 优先探测，自签证书自动忽略"],
         ["CM 执行入口", "runner/run_suite.py", "smoke / regression / navigation（全菜单遍历截图）"],
@@ -194,7 +194,7 @@ add_code(doc, """qcoder-web-autotest-agent/
 ├── keywords/                 # 真机关键字层 real_keywords.py + 断言引擎
 ├── runner/
 │   ├── run_suite.py          # CM/通用执行器 + 报告器
-│   ├── run_intl_real.py      # INTL 新 UI 真机执行器（--scheme 双协议）
+│   ├── run_intl_real_new_ui.py      # INTL 新 UI 真机执行器（--scheme 双协议）
 │   └── run_intl_real_html.py # INTL 老 UI 真机执行器（HTML 多页版）
 ├── generator/                # NL 用例生成器（page_index + generate_case + index_cache）
 ├── mock_web_ui/              # 离线 Mock 网关（纯标准库，/api/reset 重置）
@@ -207,7 +207,7 @@ add_code(doc, """qcoder-web-autotest-agent/
 │   ├── gen_usage_doc.py      # 本文档生成脚本
 │   └── docx_branding.py      # 封面 logo + 页眉品牌化
 ├── skill_dist/               # QCoder SkillHub 技能包（*.zip）
-├── reports/                  # 执行报告（自动生成，gitignore）
+├── runs/                  # 执行报告（自动生成，gitignore）
 └── docs/                     # USAGE / DEPLOYMENT / 本文档 / case-docs 交付物""")
 
 # ============ 三、开发使用说明 ============
@@ -232,9 +232,9 @@ add_table(doc,
     ["用途", "命令"],
     [
         ["NL 生成用例（无需设备）", "python -m generator.generate_case --operator cm --query \"测试wan连接页面vlan绑定功能\""],
-        ["INTL 新 UI 真机全量回归", "python runner/run_intl_real.py --suite all --scheme auto"],
-        ["INTL 新 UI 单套件专项", "python runner/run_intl_real.py --suite status --scheme auto"],
-        ["INTL 新 UI 指定明文 HTTP", "python runner/run_intl_real.py --suite status --scheme \"http明文\""],
+        ["INTL 新 UI 真机全量回归", "python runner/run_intl_real_new_ui.py --suite all --scheme auto"],
+        ["INTL 新 UI 单套件专项", "python runner/run_intl_real_new_ui.py --suite status --scheme auto"],
+        ["INTL 新 UI 指定明文 HTTP", "python runner/run_intl_real_new_ui.py --suite status --scheme \"http明文\""],
         ["INTL 老 UI 真机全量回归", "python runner/run_intl_real_html.py --suite all --scheme auto"],
         ["INTL 老 UI 单套件专项", "python runner/run_intl_real_html.py --suite security --scheme auto"],
         ["CM 真机冒烟 / 回归", "python runner/run_suite.py --operator cm --env real --suite smoke / regression"],
@@ -283,23 +283,23 @@ add_table(doc,
 add_heading(doc, "3.6 INTL 真机执行链路（新老 UI 双执行器）", 2)
 add_para(doc, "INTL 国际版真机不走 run_suite.py，按 UI 形态使用两个独立执行器（均每用例独立浏览器 context 状态隔离、"
               "逐用例记录 duration_s、内置 HTTPS 自签证书忽略、凭据从 .env（QCT_INTL_*）注入）："
-              "runner/run_intl_real.py = SPA 新 UI（24 套件 109 条）；runner/run_intl_real_html.py = 老 UI HTML 多页版"
+              "runner/run_intl_real_new_ui.py = SPA 新 UI（24 套件 109 条）；runner/run_intl_real_html.py = 老 UI HTML 多页版"
               "（17 模块 67 文件 201 条，含 SKIP 兼容、teardown logout、WAN 表格行操作等老 UI 特有机制）。")
 add_table(doc,
     ["参数", "取值", "说明"],
     [
-        ["执行器", "run_intl_real.py / run_intl_real_html.py", "新 UI 结果落 reports/intl_real/；老 UI 落 reports/intl_real_html/"],
+        ["执行器", "run_intl_real_new_ui.py / run_intl_real_html.py", "新 UI 结果落 runs/intl_real_new_ui/；老 UI 落 runs/intl_real_html/"],
         ["--suite", "套件名 / all", "新 UI：status/login/wan/reboot/security…；老 UI：wan/wifi/voip/security…（17 模块）"],
         ["--scheme", "https / http / auto", "自然语言可选（如 \"https加密\"、\"http明文\"、\"自动探测\"）；默认 auto=HTTPS 优先探测，失败回退 HTTP"],
         ["--headful", "开关", "有头调试模式"],
         ["--out", "目录", "自定义结果目录"],
     ],
     widths=[2.6, 4.0, 8.9])
-add_code(doc, """# 新 UI（run_intl_real.py）：结果落 reports/intl_real/<run_id>/
-python runner/run_intl_real.py --suite all --scheme auto      # 全量（约 25 分钟）
-python runner/run_intl_real.py --suite status --scheme auto   # 单套件（约 1 分钟）
+add_code(doc, """# 新 UI（run_intl_real_new_ui.py）：结果落 runs/intl_real_new_ui/<run_id>/
+python runner/run_intl_real_new_ui.py --suite all --scheme auto      # 全量（约 25 分钟）
+python runner/run_intl_real_new_ui.py --suite status --scheme auto   # 单套件（约 1 分钟）
 
-# 老 UI（run_intl_real_html.py）：结果落 reports/intl_real_html/<run_id>/
+# 老 UI（run_intl_real_html.py）：结果落 runs/intl_real_html/<run_id>/
 python runner/run_intl_real_html.py --suite all --scheme auto   # 全量（17 模块 201 条）
 
 # 协议说明：HG6142HT 已开启 HTTPS 强制跳转（HTTP 301 -> HTTPS），
@@ -312,7 +312,7 @@ add_para(doc, "老 UI 特有机制：菜单/页面不存在时用例置 SKIP 不
 add_heading(doc, "3.7 单套件回归一键 SOP（已固化，可复用）", 2)
 add_para(doc, "单套件专项回归已固化为标准三步链，在 WorkBuddy 中说「按SOP直接跑」即可跳过环境探测/凭据核对直接执行：")
 add_code(doc, """# 步骤 1：真机执行（约 1 分钟）
-python runner/run_intl_real.py --suite <s> --scheme auto
+python runner/run_intl_real_new_ui.py --suite <s> --scheme auto
 
 # 步骤 2：生成报告（--suite 必须首次就带上，漏带会生成全量版报告需删除重做）
 python tools/gen_intl_word.py --variant new_ui --result <run_id> --suite <s>
@@ -348,17 +348,17 @@ add_heading(doc, "四、测试报告生成说明", 1)
 add_para(doc, "执行完成后的结果（result.json + 截图）可通过三条工具链生成 Word/HTML 报告，全部自动嵌入截图、自动填充结果与结论，交付前已做凭据脱敏扫描。")
 
 add_heading(doc, "4.1 INTL Word 报告（tools/gen_intl_word.py，主力工具）", 2)
-add_para(doc, "面向 INTL 真机执行结果（run_intl_real.py / run_intl_real_html.py 输出，--variant 选择数据源目录），自动完成：读取 reports/ 最新（或指定 run_id）结果 → 分套件统计 → "
+add_para(doc, "面向 INTL 真机执行结果（run_intl_real_new_ui.py / run_intl_real_html.py 输出，--variant 选择数据源目录），自动完成：读取 runs/ 最新（或指定 run_id）结果 → 分套件统计 → "
               "用例耗时填充 → 失败用例分析 → FH 品牌化封面（左上 logo）+ FH 页眉 → 输出用例文档与测试报告两个 DOCX。"
               "分析结论段已改为按本轮 result.json 动态生成（统计/耗时 TOP3/功能覆盖/专项观察），兼容全量与单套件模式，无数据时回退静态文案。")
 add_table(doc,
     ["参数", "说明", "示例"],
     [
         ["--result", "run_id 或 latest（默认取最新主套件结果）", "--result 20260903_161815"],
-        ["--variant", "报告数据源：new_ui（默认，读 reports/intl_real）/ html（读 reports/intl_real_html）", "--variant html"],
+        ["--variant", "报告数据源：new_ui（默认，读 runs/intl_real_new_ui）/ html（读 runs/intl_real_html）", "--variant html"],
         ["--suite", "单套件专项报告（过滤用例与统计双侧）", "--suite status"],
         ["--mode", "case=仅用例文档 / report=仅测试报告 / both（默认）", "--mode report"],
-        ["--out", "输出目录（默认 docs/case-docs/）", "--out ../reports"],
+        ["--out", "输出目录（默认 docs/case-docs/）", "--out ../runs"],
     ],
     widths=[2.6, 8.4, 4.5])
 add_code(doc, """# 全量回归报告（新 UI，取最新结果）
@@ -376,7 +376,7 @@ python tools/gen_intl_word.py --variant html --suite wan --result 20260902_10295
 # 输出：docs/case-docs/测试报告-INTL-REAL[-<SUITE>]-<时间戳>.docx + 用例文档-*.docx""")
 
 add_heading(doc, "4.2 CM Word 报告（tools/gen_word_report.py）", 2)
-add_para(doc, "面向 CM 执行结果（run_suite.py 输出），读取 reports/ 最新结果自动生成 Word 报告（FH 品牌化，密码自动脱敏）：")
+add_para(doc, "面向 CM 执行结果（run_suite.py 输出），读取 runs/ 最新结果自动生成 Word 报告（FH 品牌化，密码自动脱敏）：")
 add_code(doc, """pip install python-docx     # 如未安装
 python tools/gen_word_report.py""")
 
@@ -398,7 +398,7 @@ node scripts/gen-case-doc.js ../operators/cm/cases/login.json --topic "CM登录�
 # ② 批量设计文档
 node scripts/gen-case-doc.js --all
 # ③ 执行报告（自动匹配套件，截图路径来自 result.detail，嵌入各用例备注）
-node scripts/gen-case-doc.js --result ../reports/<run_id>/result.json
+node scripts/gen-case-doc.js --result ../runs/<run_id>/result.json
 
 # 常用选项：--template 模板路径 / --base-url / --preconditions
 #           --qcoder-root 工程根 / --operator --suite（报告模式指定套件）""")
@@ -433,7 +433,7 @@ add_table(doc,
         ["退出码", "0 = 全部通过，1 = 有失败（可接 CI 门禁）"],
         ["运行目录", "所有命令在项目根 qcoder-web-autotest-agent/ 下执行"],
         ["元素 id", "UI 源码 setItemId('x') → 运行时 id fhId_x；菜单 fhId_{英文标识}_L{level}，以 navigation 实测为准"],
-        ["INTL 结果目录", "新 UI：reports/intl_real/<run_id>/；老 UI：reports/intl_real_html/<run_id>/"],
+        ["INTL 结果目录", "新 UI：runs/intl_real_new_ui/<run_id>/；老 UI：runs/intl_real_html/<run_id>/"],
         ["套件顺序", "改表单/网络类套件（lan、wan CRUD、security 锁定）置末执行，防 DHCP 重启/锁定级联失败"],
         ["登录失败断言", "真机密码错误走 alert 弹窗（dialog 事件），不能用静态元素 #login_error_hint"],
         ["错误提示选择器", "新真机为 class：div.login_error_hint（selectors 已兼容 id 与 class 双写法）"],

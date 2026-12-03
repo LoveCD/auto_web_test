@@ -8,7 +8,7 @@
 
 数据来源：
   - 用例：operators/intl/cases/real/*.json
-  - 结果：reports/intl_real/<run_id>/result.json + 截图
+  - 结果：runs/intl_real_new_ui/<run_id>/result.json + 截图
 
 用法：
     python tools/gen_intl_word.py [--result <run_id>] [--out DIR] [--mode case|report|both]
@@ -17,6 +17,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 from datetime import datetime
 
@@ -33,8 +34,8 @@ from core.intl_suite_order import ordered_stems, sort_cases  # noqa: E402
 
 CASES_DIR_NEW = os.path.join(ROOT, "operators", "intl", "cases", "real", "new_ui")
 CASES_DIR_HTML = os.path.join(ROOT, "operators", "intl", "cases", "real", "html")
-REPORTS_DIR_NEW = os.path.join(ROOT, "reports", "intl_real")
-REPORTS_DIR_HTML = os.path.join(ROOT, "reports", "intl_real_html")
+REPORTS_DIR_NEW = os.path.join(ROOT, "runs", "intl_real_new_ui")
+REPORTS_DIR_HTML = os.path.join(ROOT, "runs", "intl_real_html")
 OUT_DIR = os.path.join(ROOT, "docs", "case-docs")
 
 # --variant html = 国际老 UI（HTML 多页版）；new_ui = SPA 新 UI（默认）
@@ -92,7 +93,7 @@ def _reports_dir():
 
 
 DEVICE = {
-    "model": "HG6142HT（GPON 智能网关）",
+    "model": "HG6142HT2（GPON 智能网关）",
     "product": "INTL 国际版",
     "project": "INTL 真机 Web 自动化测试",
     "dept": "自动化测试",
@@ -325,19 +326,34 @@ def add_pic(doc, path, width_cm=13.5, caption=None):
 
 
 def load_cases():
-    """加载用例：{页面文件名主干: [用例, ...]}。
+    """加载用例：{套件 key: [用例, ...]}。
 
     顺序约定（2026-09-11 起）：html（老 UI）变体按 **实际执行顺序** 排列页面，
     页内锁定类用例（SEC-001/002）置尾——顺序来源 core.intl_suite_order，
     与执行器同源，保证报告「测试项 N」与实际执行次序一致。
-    new_ui 变体沿用文件名字典序（其文件集与老 UI 不同，不套用老 UI 顺序）。
+
+    new_ui 变体：用例文件是**页面分片**（55 个文件），不是报告粒度；
+    报告按 **用例 ID 前缀** 归组（24 个模块），与历史 new_ui 文档
+    （测试报告-INTL-REAL-NEWUI-FULL-275）逐组对齐。
+    若直接按文件名返回，未登记在 SUITE_NAMES 的文件名会被 gen_doc 整页跳过，
+    导致报告只剩 41 条（2026-12-01 回归）。
+    分组顺序取 key 字母序，未识别前缀（other）置尾。
     """
     raw = {}
     for f in sorted(glob.glob(os.path.join(_cases_dir(), "*.json"))):
         name = os.path.splitext(os.path.basename(f))[0]
         raw[name] = json.load(open(f, encoding="utf-8"))
     if VARIANT != "html":
-        return raw
+        grouped = {}
+        for stem in raw:  # 保持文件序，使组内用例顺序稳定
+            for c in raw[stem] or []:
+                if isinstance(c, dict) and c.get("id"):
+                    grouped.setdefault(_suite_key_of(c["id"]), []).append(c)
+        # 组内按用例 ID 自然序（002 < 010 < SMK-001），与历史 new_ui 文档一致；
+        # 文件分片拼接会带来 ACL→DHCP→防火墙 这类跨文件乱序，不适合作为文档阅读顺序。
+        for k in grouped:
+            grouped[k].sort(key=_natural_id_key)
+        return {k: grouped[k] for k in sorted(grouped, key=lambda x: (x == "other", x))}
     cases = {}
     for stem in ordered_stems():
         if stem in raw:
@@ -599,6 +615,12 @@ def _fmt_seconds(sec):
     return f"{sec} 秒"
 
 
+def _natural_id_key(case):
+    """用例排序 key：按用例 ID 自然序（数字段按数值比较，避免 010 排在 002 前）。"""
+    cid = (case or {}).get("id", "") or ""
+    return [(1, int(t), "") if t.isdigit() else (0, 0, t) for t in re.split(r"(\d+)", cid)]
+
+
 def _suite_key_of(cid):
     """用例 ID → 套件 key（与 case_module 的前缀规则保持一致）"""
     pairs = [("INTL-LOGIN-", "login"), ("INTL-MOBILE-", "mobile"), ("INTL-STATUS-", "status"),
@@ -816,6 +838,18 @@ def build_result_summary(doc, result_map, mode, result=None):
     else:
         add_para(doc, "通过" if failed == 0 else "失败", size=12, bold=True,
                  color=(0x00, 0x80, 0x00) if failed == 0 else (0xC0, 0x00, 0x00))
+        if failed:
+            # 结论页补一句归因分布：只写「失败」两字无法支撑评审，需给出可核对的分类计数
+            cats = {}
+            for c in (result or {}).get("cases", []):
+                if c.get("status") == "FAIL":
+                    k = _classify_failure(c.get("error") or "")
+                    cats[k] = cats.get(k, 0) + 1
+            if cats:
+                desc = "、".join(f"{k} {v} 条" for k, v in sorted(cats.items(), key=lambda x: -x[1]))
+                add_para(doc, f"失败 {failed} 条，按原因归类：{desc}；"
+                              "逐条失败步骤、错误摘要与截图见「失败与跳过用例分析」表及各测试项末尾失败截图。",
+                         size=10.5)
         if skipped:
             add_para(doc,
                      f"另有 {skipped} 条用例因设备环境受限跳过（如 WAN 业务未开通导致 WAN 接口/服务下拉无可选项、"
@@ -877,7 +911,10 @@ def _analysis_notes(result=None):
     durs = [c.get("duration_s") or 0 for c in cases]
     avg = (sum(durs) / total) if total else 0.0
     p0 = sum(1 for c in cases if c.get("priority") == "P0")
-    p1 = total - p0
+    _prio = {}
+    for c in cases:
+        _prio[c.get("priority") or "P1"] = _prio.get(c.get("priority") or "P1", 0) + 1
+    prio_desc = "、".join(f"{k} {v} 条" for k, v in sorted(_prio.items()))
     neg = sum(1 for c in cases if "type:negative" in (c.get("tags") or []))
     suites = {}
     for c in cases:
@@ -898,7 +935,7 @@ def _analysis_notes(result=None):
         f"1、本轮为 INTL {ui_desc}真机{scope}，测试对象为国际版网关 {DEVICE['model'].split('（')[0]}"
         f"（192.168.1.1，HTTP 明文访问——设备 HTTPS 未开放，自动探测回退 HTTP），"
         f"账号由环境变量注入（.env QCT_INTL_*，报告脱敏）；本轮涉及套件：{suite_desc}，共 {total} 条用例"
-        f"（P0 {p0} 条、P1 {p1} 条，含 {neg} 条负向安全类用例）。",
+        f"（{prio_desc}，含 {neg} 条负向安全类用例）。",
         f"2、执行结果：{passed}/{executed} 通过（失败 {failed}，跳过 {skipped}），通过率 {rate}，"
         f"{'测试结论「通过」' if failed == 0 else '测试结论「不通过」，失败明细见失败用例分析表'}。"
         f"总耗时 {_fmt_seconds(dur)}（{dur}s），平均单条用例 {avg:.1f}s；耗时前三：{slow_desc}。",
@@ -973,7 +1010,9 @@ def _analysis_notes(result=None):
         )
         tail_no += 1
     # 预置数据说明：WAN 页面新增预置用例刻意保留一条 WAN 连接，供下游绑定用例使用
-    if any(c.get("id") == "INTL-WAN-012" for c in cases):
+    # 仅老 UI（html）变体有此预置用例；new_ui 的 INTL-WAN-012 是 IPTV 组播 VLAN 负向用例，
+    # 与本说明无关，条件必须带变体判断，否则会输出错误引用（2026-12-01 回归）。
+    if VARIANT == "html" and any(c.get("id") == "INTL-WAN-012" for c in cases):
         notes.append(
             f"{tail_no}、预置数据说明：WAN 页面新增 INTL-WAN-012，刻意保留一条 VLAN 99 的 Internet 路由 WAN"
             "（连接名 INTERNET_R_VID_99）不删除，供 DDNS（INTL-APP-116/117）、NAT（INTL-APP-118/119）、"
@@ -1005,8 +1044,9 @@ def _analysis_notes(result=None):
             "完整回归画像参见同日全量回归报告。"
         )
     else:
+        ui_txt = "老 UI" if VARIANT == "html" else "新 UI"
         notes.append(
-            f"{tail_no}、耗时统计说明：本轮为老 UI 全量回归（排除手机端），累计耗时 {dur}s"
+            f"{tail_no}、耗时统计说明：本轮为{ui_txt}全量回归（排除手机端），累计耗时 {dur}s"
             "（含用例修订后重跑补测时间），平均单条用例耗时见第 2 条。"
         )
     return notes

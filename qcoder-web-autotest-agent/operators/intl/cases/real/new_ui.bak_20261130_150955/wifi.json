@@ -1,0 +1,2040 @@
+[
+  {
+    "id": "INTL-WIFI-001",
+    "title": "WLAN 基本信息查询展示",
+    "priority": "P0",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，已登录，浏览器可访问 192.168.1.1",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "URL 应包含 wifiSettings 路由"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "wifi.ssid",
+        "desc": "SSID 名称输入框可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "wifi.security_mode",
+        "desc": "安全模式下拉可见"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "wifi.max_clients",
+        "desc": "最大客户端数输入框可见"
+      },
+      {
+        "action": "real.assert_input_value_not",
+        "selector": "wifi.ssid",
+        "value": "",
+        "desc": "SSID 名称非空"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-001_query",
+        "desc": "截图 WLAN 查询结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-002",
+    "title": "SSID 名称合法修改并回读验证",
+    "priority": "P0",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，已登录，WLAN 页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "TestSSID",
+        "desc": "修改 SSID 为合法值 TestSSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "TestSSID",
+        "desc": "回读验证 SSID 已更新为 TestSSID"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-002_applied",
+        "desc": "截图修改结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-003",
+    "title": "SSID 修改后恢复基线配置",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，已登录，WLAN 页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "恢复 SSID 为出厂基线值 fh_f792e0"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "回读验证 SSID 已恢复为基线值"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-003_restored",
+        "desc": "截图恢复结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-004",
+    "title": "空 SSID 提交被前端必填拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:capacity"
+    ],
+    "precondition": "设备已上电，已登录，WLAN 页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "",
+        "desc": "清空 SSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "空 SSID 应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-004_empty",
+        "desc": "截图空 SSID 校验结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-005",
+    "title": "WiFi 密码合法修改并回读验证",
+    "priority": "P0",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，已登录，WLAN 页可访问（测试机走有线连接，改 WiFi 密码不影响访问）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "wlan_test_2026",
+        "desc": "修改 WiFi 密码为合法值 wlan_test_2026"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.password",
+        "value": "wlan_test_2026",
+        "desc": "回读验证 WiFi 密码已更新"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-005_pwd",
+        "desc": "截图密码修改结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-006",
+    "title": "最大客户端数合法修改并回读验证",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，已登录，WLAN 页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.max_clients",
+        "value": "32",
+        "desc": "修改最大客户端数为合法值 32"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.max_clients",
+        "value": "32",
+        "desc": "回读验证最大客户端数已更新为 32"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-006_maxclients",
+        "desc": "截图最大客户端数修改结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-007",
+    "title": "WiFi 密码与最大客户端数恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，已登录，WLAN 页可访问",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "wlanxpqk4h",
+        "desc": "恢复 WiFi 密码为出厂基线值"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.max_clients",
+        "value": "64",
+        "desc": "恢复最大客户端数为出厂基线值 64"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.password",
+        "value": "wlanxpqk4h",
+        "desc": "回读验证 WiFi 密码已恢复基线"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.max_clients",
+        "value": "64",
+        "desc": "回读验证最大客户端数已恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-007_restored",
+        "desc": "截图恢复结果"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-SMK-001",
+    "title": "WiFi 射频配置页面可访问（2.4G/5G 射频开关）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:wifi",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiRadio",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_Enable",
+        "desc": "射频使能控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-SMK-002",
+    "title": "Band Steering 页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:wifi",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "bandSteering",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_SSIDTip",
+        "desc": "Band Steering SSID 提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-SMK-002",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-SMK-003",
+    "title": "WPS 页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:wifi",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wps",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wps",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_selSSID",
+        "desc": "WPS SSID 选择控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-SMK-003",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-008",
+    "title": "SSID 上边界 32 字符合法提交并回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:boundary",
+      "module:wifi",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "desc": "修改 SSID 为 32 字符上边界值"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "desc": "回读验证 32 字符 SSID 已生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "恢复 SSID 为出厂基线值 fh_f792e0"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用恢复基线"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待恢复生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "回读验证 SSID 已恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-008_ssid32",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-009",
+    "title": "SSID 33 字符超长被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "desc": "输入 33 字符超长 SSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SSID) .el-form-item__error",
+        "text": "Please enter 1-32 characters",
+        "desc": "错误提示可见：Please enter 1-32 characters"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "校验失败应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-009_ssid33",
+        "desc": "截图留证"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+        "desc": "输入框保留非法值，未发起提交"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-010",
+    "title": "SSID 中文非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "测试SSID",
+        "desc": "输入含中文的非法 SSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SSID) .el-form-item__error",
+        "text": "Please do not enter chinese character",
+        "desc": "错误提示可见：Please do not enter chinese character"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "校验失败应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-010_ssid_cn",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-011",
+    "title": "WiFi 密码 7 字符被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "ppppppp",
+        "desc": "输入 7 字符过短密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_PreSharedKey) .el-form-item__error",
+        "text": "Please enter 8-63 characters",
+        "desc": "错误提示可见：Please enter 8-63 characters"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "校验失败应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-011_pwd7",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-012",
+    "title": "WiFi 密码 8 字符下边界的值合法提交并回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:boundary",
+      "module:wifi",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "pppppppp",
+        "desc": "修改密码为 8 字符下边界的值"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.password",
+        "value": "pppppppp",
+        "desc": "回读验证 8 字符密码已生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "wlanxpqk4h",
+        "desc": "恢复 WiFi 密码为出厂基线值"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用恢复基线"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待恢复生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.password",
+        "value": "wlanxpqk4h",
+        "desc": "回读验证 WiFi 密码已恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-012_pwd8",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-013",
+    "title": "WiFi 密码 63 字符上边界的值合法提交并回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:boundary",
+      "module:wifi",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+        "desc": "修改密码为 63 字符上边界的值"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.password",
+        "value": "ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+        "desc": "回读验证 63 字符密码已生效"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "wlanxpqk4h",
+        "desc": "恢复 WiFi 密码为出厂基线值"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用恢复基线"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待恢复生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.password",
+        "value": "wlanxpqk4h",
+        "desc": "回读验证 WiFi 密码已恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-013_pwd63",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-014",
+    "title": "WiFi 密码 64 字符超长被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "pppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+        "desc": "输入 64 字符超长密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_PreSharedKey) .el-form-item__error",
+        "text": "Please enter 8-63 characters",
+        "desc": "错误提示可见：Please enter 8-63 characters"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "校验失败应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-014_pwd64",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-015",
+    "title": "WiFi 密码中文非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.password",
+        "value": "密码test123",
+        "desc": "输入含中文的非法密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_PreSharedKey) .el-form-item__error",
+        "text": "Please do not enter chinese character",
+        "desc": "错误提示可见：Please do not enter chinese character"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "校验失败应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-015_pwd_cn",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-016",
+    "title": "最大客户端数 65 超上限被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商（设备最大客户端数上限为 64）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.max_clients",
+        "value": "65",
+        "desc": "输入 65 超出上限的客户端数"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_MaxAllowedAssociations) .el-form-item__error",
+        "text": "Please enter an integer",
+        "desc": "错误提示可见：Please enter an integer"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "校验失败应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-016_max65",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-017",
+    "title": "最大客户端数清空提交被必填拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.max_clients",
+        "value": "",
+        "desc": "清空最大客户端数"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_MaxAllowedAssociations) .el-form-item__error",
+        "text": "Please enter an integer",
+        "desc": "错误提示可见：Please enter an integer"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "wifiSettings",
+        "desc": "校验失败应停留在 WLAN 页"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-017_max_empty",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-018",
+    "title": "SSID 修改后刷新页面回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "PersistSSID",
+        "desc": "修改 SSID 为 PersistSSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiBasic",
+        "desc": "重新进入 WLAN 基本设置页（刷新回读）"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "PersistSSID",
+        "desc": "刷新后回读 SSID 仍为 PersistSSID"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "恢复 SSID 为出厂基线值 fh_f792e0"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用恢复基线"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待恢复生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "回读验证 SSID 已恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-018_refresh",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-019",
+    "title": "SSID 修改后重新登录跨会话回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，2.4G 主 SSID 可配置，测试机走有线连接（改 WiFi 参数不影响访问），INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "SessionSSID",
+        "desc": "修改 SSID 为 SessionSSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待应用生效"
+      },
+      {
+        "action": "real.logout",
+        "desc": "登出管理会话"
+      },
+      {
+        "action": "real.login",
+        "desc": "重新登录管理员"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_network_L1",
+        "l2": "fhId_wifiSettings_L2",
+        "desc": "进入 WLAN 设置页"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "SessionSSID",
+        "desc": "跨会话回读 SSID 仍为 SessionSSID"
+      },
+      {
+        "action": "real.fill",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "恢复 SSID 为出厂基线值 fh_f792e0"
+      },
+      {
+        "action": "real.click",
+        "selector": "wifi.apply",
+        "desc": "点击应用恢复基线"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待恢复生效"
+      },
+      {
+        "action": "real.assert_input_value",
+        "selector": "wifi.ssid",
+        "value": "fh_f792e0",
+        "desc": "回读验证 SSID 已恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-019_resession",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-020",
+    "title": "2.4G 射频开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 2.4G 射频 On",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Disable",
+        "desc": "选择 Off 关闭射频"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频切换生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Disable",
+        "desc": "回读断言 Off 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Enable",
+        "desc": "切回 On 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言 On 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-020_radio_2g_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-021",
+    "title": "5G 射频开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 5G 射频 On，设备具备 5G 能力",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_5G",
+        "desc": "切换到 5G 页签"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1200",
+        "desc": "等待 5G 表单加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Disable",
+        "desc": "选择 Off 关闭射频"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频切换生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Disable",
+        "desc": "回读断言 Off 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Enable",
+        "desc": "切回 On 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待射频恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言 On 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-021_radio_5g_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-022",
+    "title": "2.4G 网络模式切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；2.4G Network Mode 需存在至少 2 个可选模式",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wifiRadio",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_OperatingStandards input'); if (!input) return false; window.__savedMode = input.value; return true; })()",
+        "desc": "记录当前网络模式"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var sel = document.querySelector('#fhId_OperatingStandards'); if (!sel) return false; sel.click(); var items = document.querySelectorAll('.el-select-dropdown__item'); var pick = null; for (var i = 0; i < items.length; i++) { var t = items[i].innerText.trim(); if (t !== window.__savedMode) { pick = items[i]; break; } } if (!pick) return false; pick.click(); window.__newMode = pick.innerText.trim(); return true; })()",
+        "desc": "选择另一个网络模式"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待模式切换生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_OperatingStandards input'); return input && input.value === window.__newMode; })()",
+        "desc": "回读断言新模式已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var sel = document.querySelector('#fhId_OperatingStandards'); if (!sel) return false; sel.click(); var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].innerText.trim() === window.__savedMode) { items[i].click(); return true; } } return false; })()",
+        "desc": "选择原模式恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "3000",
+        "desc": "等待模式恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_OperatingStandards input'); return input && input.value === window.__savedMode; })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-022_radio_mode",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-023",
+    "title": "Band Steering 开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 Band Steering Disable",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Enable",
+        "desc": "选择 Enable 开启 Band Steering"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言 Enable 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Disable",
+        "desc": "切回 Disable 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Disable",
+        "desc": "回读断言 Disable 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-023_bs_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-024",
+    "title": "Band Steering SSID 中文非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SSID",
+        "value": "测试中文",
+        "desc": "输入中文 SSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SSID) .el-form-item__error",
+        "text": "Please do not enter chinese character.",
+        "desc": "中文非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-024_bs_ssid_cn",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-025",
+    "title": "Band Steering 密码 7 字符被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_PreSharedKey",
+        "value": "1234567",
+        "desc": "输入 7 字符密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_PreSharedKey) .el-form-item__error",
+        "text": "Please enter 8-63 characters.",
+        "desc": "密码长度提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-025_bs_pwd_short",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-026",
+    "title": "Band Steering RekeyingInterval 86401 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_RekeyingInterval",
+        "value": "86401",
+        "desc": "输入越界重钥间隔 86401"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_RekeyingInterval) .el-form-item__error",
+        "text": "Please enter an integer between 0 and 86400.",
+        "desc": "重钥间隔越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-026_bs_rekey",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-027",
+    "title": "WPS 使能开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 WPS Enable 勾选",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wps",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.uncheck",
+        "selector": "#fhId_Enable",
+        "desc": "取消勾选 WPS 使能"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApplyEnable",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_unchecked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言已去使能"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_Enable",
+        "desc": "重新勾选恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApplyEnable",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言已恢复使能"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-027_wps_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-028",
+    "title": "WPS PIN 码非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；用例仅在 PIN 模式下做非法值校验，不提交合法 PIN 变更",
+    "steps": [
+      {
+        "action": "real.navigate",
+        "path": "/login.html",
+        "desc": "访问登录页"
+      },
+      {
+        "action": "real.login",
+        "desc": "管理员登录"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/wps",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_WPSPIN",
+        "desc": "切换到 PIN 方法"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待 PIN 输入框显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_WPSPINCode",
+        "value": "123",
+        "desc": "输入非法短 PIN"
+      },
+      {
+        "action": "real.click",
+        "selector": "body",
+        "desc": "点击空白处触发 blur 校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1200",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "body",
+        "text": "PIN code is illegal!",
+        "desc": "PIN 非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-028_wps_pin_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

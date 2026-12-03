@@ -1,0 +1,46 @@
+[
+  {
+    "id": "INTL-STATUS-SMK-001",
+    "title": "光模块状态页面可访问（interfaceStatus 菜单进入）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:status",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.click_menu",
+        "l1": "fhId_status_L1",
+        "l2": "fhId_interfaceStatus_L2",
+        "desc": "通过菜单进入目标分组"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待页面渲染"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "opticalInfo",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_opticalInfo",
+        "desc": "光模块状态核心元素可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-STATUS-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

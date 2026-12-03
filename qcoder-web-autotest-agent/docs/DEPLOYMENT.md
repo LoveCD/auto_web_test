@@ -18,7 +18,7 @@
 │        │                   浏览器(Chromium)                     │
 │        │                     ┌────┴─────┐                      │
 │        │                     ▼          ▼                      │
-│  reports/<run_id>/      真实网关设备    Mock Web UI              │
+│  runs/<run_id>/      真实网关设备    Mock Web UI              │
 │   result.json/html       (LAN 直连)    (127.0.0.1:8899)         │
 │   screenshots/*.png      CM/INTL      离线/CI                   │
 └───────────────────────────────────────────────────────────────┘
@@ -133,14 +133,14 @@ web-autotest:
     - python runner/run_suite.py --operator intl --env mock --suite smoke
   artifacts:
     when: always
-    paths: [reports/]
+    paths: [runs/]
 ```
 
 真机准入（有设备的内网 Runner）：
 
 ```bash
 python runner/run_suite.py --operator cm --env real --suite smoke || \
-  echo "准入失败，查看 reports/ 截图"
+  echo "准入失败，查看 runs/ 截图"
 ```
 
 ## 6. 目录结构
@@ -164,7 +164,7 @@ qcoder-web-autotest-agent/
 │   ├── run_suite.py         # CLI 入口（--operator/--env/--suite）
 │   └── report.py            # 报告输出
 ├── mock_web_ui/             # Mock 网关服务
-└── reports/                 # 运行结果（result.json + screenshots/）
+└── runs/                 # 运行结果（result.json + screenshots/）
 ```
 
 ## 7. 注意事项
@@ -173,4 +173,4 @@ qcoder-web-autotest-agent/
 - **真机锁号**：连续 3 次错误密码锁定 1 分钟，负向用例间需间隔
 - **危险操作**：恢复出厂、重启等用例只做**只读页面断言**，不实际触发
 - **navigation 套件时长**：全菜单遍历约 10+ 分钟（每页截图 + 加载等待）
-- **报告保留**：`reports/` 按时间戳累积，定期清理或由 CI artifact 管理
+- **报告保留**：`runs/` 按时间戳累积，定期清理或由 CI artifact 管理

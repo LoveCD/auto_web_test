@@ -1,0 +1,183 @@
+[
+  {
+    "id": "INTL-VOIP-SMK-002",
+    "title": "VoIP 媒体编码页面可访问（编码端口表）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:network",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipMediaCoding",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "voipMediaCoding",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_PortTable0",
+        "desc": "编码端口表可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-SMK-002",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-018",
+    "title": "媒体编码打包周期 9 非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipMediaCoding",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_PacketizationPeriod_0_0",
+        "value": "9",
+        "desc": "首行打包周期输入非法值 9"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验弹窗"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "body",
+        "text": "Packetization Period must be an integer between 10 and 60!",
+        "desc": "打包周期非法提示弹窗可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-018_packetperiod",
+        "desc": "截图留证"
+      },
+      {
+        "action": "real.click",
+        "selector": ".el-message-box__btns .el-button--primary",
+        "desc": "点击 OK 关闭提示弹窗"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待弹窗关闭"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-019",
+    "title": "媒体编码首行编码模式切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）；编码表 5 种编解码中至少存在一个未被当前行使用的模式可供切换",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipMediaCoding",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_Mode_0_0'); if (!input) return false; window.__savedMc = input.value; return true; })()",
+        "desc": "记录首行当前编码模式"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var sel = document.querySelector('#fhId_Mode_0_0'); if (!sel) return false; var used = []; document.querySelectorAll('[id^=\"fhId_Mode_0_\"] input').forEach(function(i){ used.push(i.value); }); sel.click(); var items = document.querySelectorAll('.el-select-dropdown__item'); var pick = null; for (var i = 0; i < items.length; i++) { if (items[i].offsetParent === null) continue; var t = items[i].innerText.trim(); if (t && used.indexOf(t) === -1) { pick = items[i]; break; } } if (!pick) return false; pick.click(); window.__newMc = pick.innerText.trim(); return true; })()",
+        "desc": "选择首行未使用的另一编码模式"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_Mode_0_0'); return input && input.value === window.__newMc; })()",
+        "desc": "回读断言新编码模式已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var sel = document.querySelector('#fhId_Mode_0_0'); if (!sel) return false; sel.click(); var items = document.querySelectorAll('.el-select-dropdown__item'); for (var i = 0; i < items.length; i++) { if (items[i].offsetParent !== null && items[i].innerText.trim() === window.__savedMc) { items[i].click(); return true; } } return false; })()",
+        "desc": "恢复原编码模式"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_Mode_0_0'); return input && input.value === window.__savedMc; })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-019_mode_persist",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

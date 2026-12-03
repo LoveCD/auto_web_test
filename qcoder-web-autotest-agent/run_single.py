@@ -3,7 +3,7 @@
 """单独运行指定用例 ID，用于排查套件中的偶发失败
 
 按用例所在 UI 形态自动选择执行器：
-  - real/new_ui/ 与旧 real/ 目录 → runner/run_intl_real.py（SPA 新 UI）
+  - real/new_ui/ 与旧 real/ 目录 → runner/run_intl_real_new_ui.py（SPA 新 UI）
   - real/html/ 目录（老 UI 多页版）→ runner/run_intl_real_html.py
 """
 import json, os, sys, importlib.util
@@ -27,7 +27,7 @@ if not case_path:
 if case_path.endswith(os.path.join("html", suite_file)):
     runner_name = "run_intl_real_html.py"
 else:
-    runner_name = "run_intl_real.py"
+    runner_name = "run_intl_real_new_ui.py"
 spec = importlib.util.spec_from_file_location("runner_mod", os.path.join(ROOT, "runner", runner_name))
 mod = importlib.util.module_from_spec(spec)
 sys.modules["runner_mod"] = mod
@@ -41,7 +41,7 @@ if not case:
     print("用例不存在:", case_id)
     sys.exit(1)
 
-out_dir = os.path.join(ROOT, "reports", "intl_real", "single_" + case_id)
+out_dir = os.path.join(ROOT, "runs", "intl_real_new_ui", "single_" + case_id)
 os.makedirs(out_dir, exist_ok=True)
 
 from playwright.sync_api import sync_playwright

@@ -268,7 +268,7 @@ def run_suite(operator, env, suite, headed=False, browser="chromium", override_u
     cases = suite_data["cases"]
 
     run_id = new_run_id(f"{operator}_{env}_{suite}")
-    report_dir = os.path.join(ROOT, "reports", run_id)
+    report_dir = os.path.join(ROOT, "runs", run_id)
     os.makedirs(os.path.join(report_dir, "screenshots"), exist_ok=True)
 
     mock_proc = None

@@ -1,0 +1,374 @@
+[
+  {
+    "id": "INTL-WAN-SMK-001",
+    "title": "IPTV 设置页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:wan",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/broadBandSettings/iptvSettings",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "iptvSettings",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_ProxyEnable",
+        "desc": "IGMP Proxy 控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WAN-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WAN-010",
+    "title": "IPTV IGMP Proxy 开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；出厂基线为 IGMP/MLD Proxy 均勾选",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/broadBandSettings/iptvSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.uncheck",
+        "selector": "#fhId_ProxyEnable",
+        "desc": "取消勾选 IGMP Proxy"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.assert_unchecked",
+        "selector": "#fhId_ProxyEnable",
+        "desc": "回读断言 IGMP Proxy 已去使能"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_ProxyEnable",
+        "desc": "重新勾选恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_ProxyEnable",
+        "desc": "回读断言 IGMP Proxy 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WAN-010_igmp_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WAN-011",
+    "title": "IPTV MLD Proxy 开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；出厂基线为 IGMP/MLD Proxy 均勾选",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/broadBandSettings/iptvSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.uncheck",
+        "selector": "#fhId_MLDProxyEnable",
+        "desc": "取消勾选 MLD Proxy"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.assert_unchecked",
+        "selector": "#fhId_MLDProxyEnable",
+        "desc": "回读断言 MLD Proxy 已去使能"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_MLDProxyEnable",
+        "desc": "重新勾选恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onEnableApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_MLDProxyEnable",
+        "desc": "回读断言 MLD Proxy 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WAN-011_mld_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WAN-012",
+    "title": "IPTV 组播 VLAN 0 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wan",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；出厂基线为 IGMP/MLD Proxy 均勾选",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/broadBandSettings/iptvSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GlobalVlan",
+        "value": "0",
+        "desc": "输入越界组播 VLAN 0"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_GlobalVlan) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 4094.",
+        "desc": "组播 VLAN 越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WAN-012_vlan_min",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WAN-013",
+    "title": "IPTV 组播 VLAN 4095 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wan",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；出厂基线为 IGMP/MLD Proxy 均勾选",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/broadBandSettings/iptvSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_GlobalVlan",
+        "value": "4095",
+        "desc": "输入越界组播 VLAN 4095"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_GlobalVlan) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 4094.",
+        "desc": "组播 VLAN 越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WAN-013_vlan_max",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WAN-014",
+    "title": "IPTV 组播 VLAN 合法修改回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wan",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；出厂基线为 IGMP/MLD Proxy 均勾选",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/broadBandSettings/iptvSettings",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_GlobalVlan'); if (!input) return false; window.__Gv = input.value; return true; })()",
+        "desc": "记录当前组播 VLAN"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_GlobalVlan'); if (!input) return false; var newVal = (window.__Gv === '2') ? '3' : '2'; input.value = newVal; input.dispatchEvent(new Event('input', {bubbles: true})); window.__newGv = newVal; return true; })()",
+        "desc": "动态改为另一合法 VLAN"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_GlobalVlan'); return input && input.value === window.__newGv; })()",
+        "desc": "回读断言新值已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_GlobalVlan'); if (!input) return false; input.value = window.__Gv; input.dispatchEvent(new Event('input', {bubbles: true})); return true; })()",
+        "desc": "恢复原组播 VLAN"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_GlobalVlan'); return input && input.value === window.__Gv; })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WAN-014_vlan_persist",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

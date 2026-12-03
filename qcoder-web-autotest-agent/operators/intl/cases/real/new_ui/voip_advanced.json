@@ -1,0 +1,168 @@
+[
+  {
+    "id": "INTL-VOIP-SMK-004",
+    "title": "VoIP 高级设置页面可访问（传真模式等）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:network",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipAdvanced",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "voipAdvanced",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_FaxMode",
+        "desc": "传真模式控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-SMK-004",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-016",
+    "title": "SIP 注册周期 119 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipAdvanced",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_RegisterExpires",
+        "value": "119",
+        "desc": "输入越界注册周期 119"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_RegisterExpires) .el-form-item__error",
+        "text": "Please enter an integer between 120 and 65535.",
+        "desc": "注册周期越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-016_regexpires",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-017",
+    "title": "SIP 注册周期合法修改回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）；页面其余定时器字段为设备有效出厂值（否则 Apply 会被必填校验拦截）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipAdvanced",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_RegisterExpires'); if (!input) return false; window.__savedRE = input.value; var newVal = (window.__savedRE === '3600') ? '3601' : '3600'; input.value = newVal; input.dispatchEvent(new Event('input', {bubbles: true})); window.__newRE = newVal; return true; })()",
+        "desc": "记录当前注册周期并动态改为另一合法值"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_RegisterExpires'); return input && input.value === window.__newRE; })()",
+        "desc": "回读断言新值已生效"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_RegisterExpires'); if (!input) return false; input.value = window.__savedRE; input.dispatchEvent(new Event('input', {bubbles: true})); return true; })()",
+        "desc": "恢复原注册周期"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var input = document.querySelector('#fhId_RegisterExpires'); return input && input.value === window.__savedRE; })()",
+        "desc": "回读断言基线已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-017_regexpires_persist",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

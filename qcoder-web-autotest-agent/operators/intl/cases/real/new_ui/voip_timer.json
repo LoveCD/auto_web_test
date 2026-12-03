@@ -1,0 +1,204 @@
+[
+  {
+    "id": "INTL-VOIP-SMK-003",
+    "title": "VoIP 定时器页面可访问（拨号定时器配置）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:network",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipTimer",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "voipTimer",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_StartDigitTimer",
+        "desc": "首位数定时器控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-SMK-003",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-013",
+    "title": "短位间隔定时器 11 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipTimer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_InterDigitTimerShort",
+        "value": "11",
+        "desc": "输入越界短位间隔 11"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_InterDigitTimerShort) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 10.",
+        "desc": "短位间隔越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-013_shortdigittimer",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-014",
+    "title": "长位间隔定时器 21 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipTimer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_InterDigitTimerLong",
+        "value": "21",
+        "desc": "输入越界长位间隔 21"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_InterDigitTimerLong) .el-form-item__error",
+        "text": "Please enter an integer between 4 and 20.",
+        "desc": "长位间隔越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-014_longdigittimer",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-015",
+    "title": "拨号规则 Dig Map 4096 字符超长被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipTimer",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var t = document.querySelector('#fhId_DigMap textarea'); if (!t) return false; t.value = new Array(4097).join('x'); t.dispatchEvent(new Event('input', {bubbles: true})); return true; })()",
+        "desc": "evaluate 直设 4096 字符 Dig Map 并触发 input"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_DigMap) .el-form-item__error",
+        "text": "The length of Dig Map cannot be more than 4095 characters.",
+        "desc": "Dig Map 超长提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-015_digmap_len",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

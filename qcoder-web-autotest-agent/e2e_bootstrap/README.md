@@ -74,23 +74,23 @@ npm run test:generate -- --input ./TEST_CASE_SPEC.md --name 新人快速上手
 node scripts/gen-case-doc.js <suite.json> [--topic 主题] [--project-code 代号] [--out 目录]
 # 示例：生成 CM 登录界面验证用例文档
 node scripts/gen-case-doc.js ../operators/cm/cases/login.json \
-  --topic "CM登录界面验证用例" --project-code CM-REAL-LOGIN --out ../reports
+  --topic "CM登录界面验证用例" --project-code CM-REAL-LOGIN --out ../runs
 ```
 
 **② 批量设计文档**（扫描 operators 下各运营商 cases 目录全部套件，排除 generated/）：
 
 ```bash
-node scripts/gen-case-doc.js --all --out ../reports
+node scripts/gen-case-doc.js --all --out ../runs
 ```
 
 **③ 执行报告**（读取 `run_suite.py` 输出的 `result.json`，自动匹配套件 JSON 合并渲染；
 结果/结论/失败原因自动填充，截图嵌入各用例备注，汇总区自动统计）：
 
 ```bash
-node scripts/gen-case-doc.js --result <result.json> --out ../reports
+node scripts/gen-case-doc.js --result <result.json> --out ../runs
 # 示例：为最近一次真机执行生成测试报告
-node scripts/gen-case-doc.js --result ../reports/20260819_100314_519990_cm_real_regression/result.json \
-  --out ../reports
+node scripts/gen-case-doc.js --result ../runs/20260819_100314_519990_cm_real_regression/result.json \
+  --out ../runs
 ```
 
 输出：`<out>/用例文档-<主题>-<时间戳>.docx` 或 `<out>/测试报告-<主题>-<时间戳>.docx`

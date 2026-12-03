@@ -1,0 +1,278 @@
+[
+  {
+    "id": "INTL-WIFI-SMK-002",
+    "title": "Band Steering 页面可访问",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:wifi",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "bandSteering",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_SSIDTip",
+        "desc": "Band Steering SSID 提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-SMK-002",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-023",
+    "title": "Band Steering 开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:wifi",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）；出厂基线为 Band Steering Disable",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Enable",
+        "desc": "选择 Enable 开启 Band Steering"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Enable",
+        "desc": "回读断言 Enable 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Disable",
+        "desc": "切回 Disable 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_Disable",
+        "desc": "回读断言 Disable 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-023_bs_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-024",
+    "title": "Band Steering SSID 中文非法值被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SSID",
+        "value": "测试中文",
+        "desc": "输入中文 SSID"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SSID) .el-form-item__error",
+        "text": "Please do not enter chinese character.",
+        "desc": "中文非法提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-024_bs_ssid_cn",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-025",
+    "title": "Band Steering 密码 7 字符被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_PreSharedKey",
+        "value": "1234567",
+        "desc": "输入 7 字符密码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_PreSharedKey) .el-form-item__error",
+        "text": "Please enter 8-63 characters.",
+        "desc": "密码长度提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-025_bs_pwd_short",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-WIFI-026",
+    "title": "Band Steering RekeyingInterval 86401 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:wifi",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商；测试 PC 需通过有线连接设备（用例会短暂切换射频/网络模式）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/wifiSettings/bandSteering",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_RekeyingInterval",
+        "value": "86401",
+        "desc": "输入越界重钥间隔 86401"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_RekeyingInterval) .el-form-item__error",
+        "text": "Please enter an integer between 0 and 86400.",
+        "desc": "重钥间隔越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-WIFI-026_bs_rekey",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

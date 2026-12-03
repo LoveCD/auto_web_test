@@ -1,0 +1,233 @@
+[
+  {
+    "id": "INTL-VOIP-SMK-001",
+    "title": "VoIP 呼叫服务页面可访问（回声消除等开关）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:network",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipCallService",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "voipCallService",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_EchoCancellationEnableEnable1",
+        "desc": "回声消除使能控件可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-010",
+    "title": "呼叫服务 Call Waiting 开关切换回读并恢复基线",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:network",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）；出厂基线为 Call Waiting Enable",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipCallService",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_CallWaitingDisable1",
+        "desc": "选择 Disable 关闭呼叫等待"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置生效"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_CallWaitingDisable1",
+        "desc": "回读断言 Disable 已生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_CallWaitingEnable1",
+        "desc": "切回 Enable 恢复基线"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 应用"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2500",
+        "desc": "等待配置恢复"
+      },
+      {
+        "action": "real.assert_checked",
+        "selector": "#fhId_CallWaitingEnable1",
+        "desc": "回读断言 Enable 已恢复"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-010_callwaiting_toggle",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-011",
+    "title": "呼叫服务热线号码 64 字符超长被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）；运营商非 OMN_OMANTEL/PAK_PTCL/CHL_MP（否则 Hotline 区块不显示）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipCallService",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_HotlineEnableEnable1",
+        "desc": "选择 Enable 展开热线号码输入框"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待热线号码输入框显示"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_HotlineNumber1",
+        "value": "1234567890123456789012345678901234567890123456789012345678901234",
+        "desc": "输入 64 字符热线号码"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_HotlineNumber1) .el-form-item__error",
+        "text": "Please enter 1-63 characters.",
+        "desc": "长度超限提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-011_hotline_len",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-VOIP-012",
+    "title": "呼叫服务发送增益 7 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:network",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，设备具备语音功能（VoIP 相关节点可读写）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/network/voipSettings/voipCallService",
+        "desc": "直达目标页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_TransmitGain1",
+        "value": "7",
+        "desc": "输入越界增益值 7"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_TransmitGain1) .el-form-item__error",
+        "text": "Please enter an integer between -12 and 6.",
+        "desc": "增益越界提示可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-VOIP-012_gain_range",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]

@@ -1,0 +1,1310 @@
+[
+  {
+    "id": "INTL-FIREWALL-SMK-001",
+    "title": "IP 过滤页面可访问（IPv4/IPv6 规则列表）",
+    "priority": "P1",
+    "tags": [
+      "suite:smoke",
+      "type:positive",
+      "module:firewall",
+      "专项:query"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达目标页面路由"
+      },
+      {
+        "action": "real.assert_url_contains",
+        "substring": "ipFilter",
+        "desc": "URL 停留在目标页面"
+      },
+      {
+        "action": "real.assert_visible",
+        "selector": "#fhId_firewall_white_v4",
+        "desc": "IPv4 过滤规则区可见"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-SMK-001",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-010",
+    "title": "IP 过滤规则新增修改删除完整链路回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.100.1",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.100.10",
+        "desc": "填写结束源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "1000",
+        "desc": "填写起始源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortEnd",
+        "value": "2000",
+        "desc": "填写结束源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPStart",
+        "value": "10.0.0.1",
+        "desc": "填写起始目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPEnd",
+        "value": "10.0.0.10",
+        "desc": "填写结束目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortStart",
+        "value": "80",
+        "desc": "填写起始目的端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortEnd",
+        "value": "80",
+        "desc": "填写结束目的端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.100.1-192.168.100.10",
+        "desc": "回读验证新增规则条目已生成"
+      },
+      {
+        "action": "real.evaluate",
+        "script": "(() => { var img = document.querySelector('#fhId_IPFilterLists .edit_icon'); if(!img) return false; img.parentElement.click(); return true; })()",
+        "desc": "点击第一行编辑图标打开编辑抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "800",
+        "desc": "等待抽屉展开"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.100.2",
+        "desc": "修改起始源 IP 为 192.168.100.2"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交修改"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待修改生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.100.2-192.168.100.10",
+        "desc": "回读验证修改已生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.100.1-",
+        "desc": "回读验证旧值已消失"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_IPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.100.2",
+        "desc": "删除确认后规则无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-010_crud",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-011",
+    "title": "IP 过滤非法 IPv4 地址被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "999.1.1.1",
+        "desc": "输入非法 IPv4 地址"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SourceIPStart) .el-form-item__error",
+        "text": "Please enter a valid IPv4 address!",
+        "desc": "错误提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "999.1.1.1",
+        "desc": "非法规则未生成"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-011_ip_illegal",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-012",
+    "title": "IP 过滤起始 IP 大于结束 IP 被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.1.10",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.1.1",
+        "desc": "填写小于起始值的结束源 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SourceIPStart) .el-form-item__error",
+        "text": "End IP should be greater than or equal to the start IP.",
+        "desc": "范围错误提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-012_ip_range",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-013",
+    "title": "IP 过滤端口 65536 越界被前端拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:limit"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "65536",
+        "desc": "输入越界端口 65536"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SourcePortStart) .el-form-item__error",
+        "text": "Please enter an integer between 1 and 65535.",
+        "desc": "端口错误提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-013_port",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-014",
+    "title": "IP 过滤起始 IP 为空结束 IP 非空被拦截",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:invalid"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.1.1",
+        "desc": "仅填写结束源 IP"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 触发校验"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待校验结果"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "div.el-form-item:has(#fhId_SourceIPStart) .el-form-item__error",
+        "text": "Please enter the start IP first.",
+        "desc": "起始 IP 缺失提示可见"
+      },
+      {
+        "action": "real.close_dialog",
+        "desc": "按 Escape 关闭抽屉"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1000",
+        "desc": "等待抽屉关闭"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-014_startipnull",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-015",
+    "title": "IP 过滤规则批量删除后无残留",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.55.1",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.55.2",
+        "desc": "填写结束源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "100",
+        "desc": "填写起始源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortEnd",
+        "value": "200",
+        "desc": "填写结束源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPStart",
+        "value": "10.0.0.55",
+        "desc": "填写起始目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPEnd",
+        "value": "10.0.0.55",
+        "desc": "填写结束目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortStart",
+        "value": "80",
+        "desc": "填写起始目的端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortEnd",
+        "value": "80",
+        "desc": "填写结束目的端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.66.1",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.66.2",
+        "desc": "填写结束源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "100",
+        "desc": "填写起始源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortEnd",
+        "value": "200",
+        "desc": "填写结束源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPStart",
+        "value": "10.0.0.66",
+        "desc": "填写起始目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPEnd",
+        "value": "10.0.0.66",
+        "desc": "填写结束目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortStart",
+        "value": "80",
+        "desc": "填写起始目的端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortEnd",
+        "value": "80",
+        "desc": "填写结束目的端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.55.1",
+        "desc": "回读验证规则一已生成"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.66.1",
+        "desc": "回读验证规则二已生成"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_IPFilterLists .el-table__header-wrapper .el-checkbox",
+        "desc": "点击表头全选框勾选全部规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认批量删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.55.1",
+        "desc": "批量删除后规则一无残留"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.66.1",
+        "desc": "批量删除后规则二无残留"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-015_batchdel",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-016",
+    "title": "IP 过滤删除确认弹窗取消后规则保留",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:negative",
+      "module:firewall",
+      "专项:crud"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.77.1",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.77.2",
+        "desc": "填写结束源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "100",
+        "desc": "填写起始源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortEnd",
+        "value": "200",
+        "desc": "填写结束源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPStart",
+        "value": "10.0.0.77",
+        "desc": "填写起始目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPEnd",
+        "value": "10.0.0.77",
+        "desc": "填写结束目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortStart",
+        "value": "80",
+        "desc": "填写起始目的端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortEnd",
+        "value": "80",
+        "desc": "填写结束目的端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.77.1",
+        "desc": "回读验证规则已生成"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_IPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选该规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "accept": false,
+        "desc": "点击取消删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待弹窗关闭"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.77.1",
+        "desc": "取消后规则仍保留"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_IPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.77.1",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-016_cancel",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-017",
+    "title": "IP 过滤规则刷新页面后回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.88.1",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.88.2",
+        "desc": "填写结束源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "100",
+        "desc": "填写起始源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortEnd",
+        "value": "200",
+        "desc": "填写结束源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPStart",
+        "value": "10.0.0.88",
+        "desc": "填写起始目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPEnd",
+        "value": "10.0.0.88",
+        "desc": "填写结束目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortStart",
+        "value": "80",
+        "desc": "填写起始目的端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortEnd",
+        "value": "80",
+        "desc": "填写结束目的端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.88.1",
+        "desc": "回读验证规则已生成"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "重新进入 IP 过滤页面（刷新回读）"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.88.1",
+        "desc": "刷新后规则仍存在"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_IPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.88.1",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-017_refresh",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-018",
+    "title": "IP 过滤规则重新登录跨会话回读一致",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.99.1",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.99.2",
+        "desc": "填写结束源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "100",
+        "desc": "填写起始源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortEnd",
+        "value": "200",
+        "desc": "填写结束源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPStart",
+        "value": "10.0.0.99",
+        "desc": "填写起始目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPEnd",
+        "value": "10.0.0.99",
+        "desc": "填写结束目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortStart",
+        "value": "80",
+        "desc": "填写起始目的端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortEnd",
+        "value": "80",
+        "desc": "填写结束目的端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.99.1",
+        "desc": "回读验证规则已生成"
+      },
+      {
+        "action": "real.logout",
+        "desc": "登出管理会话"
+      },
+      {
+        "action": "real.login",
+        "desc": "重新登录管理员"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.99.1",
+        "desc": "跨会话规则仍存在"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_IPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.99.1",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-018_resession",
+        "desc": "截图留证"
+      }
+    ]
+  },
+  {
+    "id": "INTL-FIREWALL-019",
+    "title": "IP 过滤规则前导零 IP 归一化回读",
+    "priority": "P1",
+    "tags": [
+      "suite:regression",
+      "type:positive",
+      "module:firewall",
+      "专项:persist"
+    ],
+    "precondition": "设备已上电，管理员可正常登录，INTL 基线运营商，IP 过滤规则列表为出厂空状态（如有历史规则请先手工清空）；若设备回读保留前导零（未归一化），该用例应标记为 product_bug",
+    "steps": [
+      {
+        "action": "real.ensure_login",
+        "desc": "确保已登录（会话复用：整个 run 只登录一次；会话失效自动重登）"
+      },
+      {
+        "action": "real.navigate_spa",
+        "route": "/security/firewall/ipFilter",
+        "desc": "直达 IP 过滤页面"
+      },
+      {
+        "action": "real.wait",
+        "ms": "1500",
+        "desc": "等待页面加载"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Add",
+        "desc": "点击 Add 打开新增抽屉"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPStart",
+        "value": "192.168.001.001",
+        "desc": "填写起始源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourceIPEnd",
+        "value": "192.168.001.010",
+        "desc": "填写结束源 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortStart",
+        "value": "100",
+        "desc": "填写起始源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_SourcePortEnd",
+        "value": "200",
+        "desc": "填写结束源端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPStart",
+        "value": "010.000.000.001",
+        "desc": "填写起始目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestIPEnd",
+        "value": "010.000.000.010",
+        "desc": "填写结束目的 IP"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortStart",
+        "value": "80",
+        "desc": "填写起始目的端口"
+      },
+      {
+        "action": "real.fill",
+        "selector": "#fhId_DestPortEnd",
+        "value": "80",
+        "desc": "填写结束目的端口"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_onApply",
+        "desc": "点击 Apply 提交"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待提交生效"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.1.1-192.168.1.10",
+        "desc": "回读验证源 IP 已归一化为无前导零形式"
+      },
+      {
+        "action": "real.assert_text_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "10.0.0.1-10.0.0.10",
+        "desc": "回读验证目的 IP 已归一化为无前导零形式"
+      },
+      {
+        "action": "real.check",
+        "selector": "#fhId_IPFilterLists tbody tr:nth-child(1) .el-checkbox",
+        "desc": "勾选第一行规则"
+      },
+      {
+        "action": "real.click",
+        "selector": "#fhId_Delete",
+        "desc": "点击 Delete"
+      },
+      {
+        "action": "real.assert_confirm_visible",
+        "keyword": "Are you sure you want to delete the selected rule?",
+        "desc": "删除确认弹窗可见"
+      },
+      {
+        "action": "real.click_confirm",
+        "desc": "点击确认删除"
+      },
+      {
+        "action": "real.wait",
+        "ms": "2000",
+        "desc": "等待删除生效"
+      },
+      {
+        "action": "real.assert_text_not_contains",
+        "selector": "#fhId_IPFilterLists",
+        "text": "192.168.1.1",
+        "desc": "清理规则恢复基线"
+      },
+      {
+        "action": "real.screenshot",
+        "name": "INTL-FIREWALL-019_normalize",
+        "desc": "截图留证"
+      }
+    ]
+  }
+]
